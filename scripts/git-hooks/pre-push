@@ -5,26 +5,34 @@ set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 ZERO="0000000000000000000000000000000000000000"
 
-if [ "${PRUMA_SKIP:-}" = "1" ]; then
-  echo "[pre-push] PRUMA_SKIP=1 — gates pulados. ESCREVA O MOTIVO NO PR."
-  exit 0
-fi
-
 # O stdin não rebobina: lido uma vez, alimenta o laço e a triagem.
 REFS="$(cat)"
 
 # Triagem automática no PR: com o push liberado, publica no PR da branch o comentário com as
 # conferências do sinais.cjs e o label de risco, antes de o commit subir — o job `pruma` do CI
 # confere o comentário deste SHA. Sem PR não faz nada; falha nunca bloqueia o push.
+# A marca leva `prepush=ok`, ou `prepush=skip` com PRUMA_SKIP=1. O skip só publica em ZONA
+# (submódulo `nucleo/` + `scripts/e2e/rodar.sh`), onde o `pruma-pr-gate` cobra a seção Bypass do
+# corpo (SPEC-2026-11-19-burla-nas-zonas). Fora da zona nada cobra o Bypass: publicar no skip
+# deixaria o pulo calado, e o vermelho de "sem triagem" é o rastro que fica.
 SHA_DA_BRANCH="$(awk -v r="$(git symbolic-ref -q HEAD)" '$1 == r { print $2; exit }' <<< "$REFS")"
+ZONA=0
+if [ -f "$ROOT/scripts/e2e/rodar.sh" ] && grep -qE '^\s*path\s*=\s*nucleo\s*$' "$ROOT/.gitmodules" 2>/dev/null; then ZONA=1; fi
 publicar_sinais() {
   rc=$?
   if [ "$rc" = "0" ] && [ -n "$SHA_DA_BRANCH" ] && [ -f "$ROOT/scripts/pruma/sinais-pr.cjs" ]; then
-    ( cd "$ROOT" && node scripts/pruma/sinais-pr.cjs publicar --sha "$SHA_DA_BRANCH" ) || true
+    if [ "${PRUMA_SKIP:-}" = "1" ]; then PREPUSH_REGISTRO=skip; else PREPUSH_REGISTRO=ok; fi
+    ( cd "$ROOT" && node scripts/pruma/sinais-pr.cjs publicar --sha "$SHA_DA_BRANCH" --prepush "$PREPUSH_REGISTRO" ) || true
   fi
   exit "$rc"
 }
 trap publicar_sinais EXIT
+
+if [ "${PRUMA_SKIP:-}" = "1" ]; then
+  echo "[pre-push] PRUMA_SKIP=1 — gates pulados. ESCREVA O MOTIVO NA SEÇÃO Bypass DO PR."
+  [ "$ZONA" = "1" ] || trap - EXIT
+  exit 0
+fi
 
 # Árvore vazia do git — base do PRIMEIRO push de um repo novo: sem origin ainda,
 # a comparação certa é contra o nada (checa todos os commits e todos os arquivos).
