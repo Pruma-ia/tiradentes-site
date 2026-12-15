@@ -69,9 +69,11 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           PONTA: ${{ github.event.pull_request.head.sha }}
           BASE_REF: ${{ github.base_ref }}
+          # O Dependabot não tem pre-push: com o autor, o conferir dispensa a triagem do PR dele.
+          AUTOR: ${{ github.event.pull_request.user.login }}
         run: |
           set +e
-          node scripts/pruma/sinais-pr.cjs conferir --repo "$REPO" --pr "$PR" --head "$PONTA" --base-ref "$BASE_REF" --espera 40
+          node scripts/pruma/sinais-pr.cjs conferir --repo "$REPO" --pr "$PR" --head "$PONTA" --base-ref "$BASE_REF" --espera 40 --autor "$AUTOR"
           rc=$?
           set -e
           case "$rc" in

@@ -26,12 +26,29 @@ const APELIDOS = ['animatrix', 'engemoura', 'mak', 'meyer', 'minaslocc', 'minasl
   'prime', 'raktas', 'tiradentes', 'universal', 'kmarket', 'kmart', 'iris', 'eloca'];
 
 // Pastas de `(dashboard)/` que são produto de todos, não cliente.
-const TELAS_TRANSVERSAIS = new Set(['approvals', 'billing', 'conteudos', 'dashboard', 'flows', 'integracoes',
-  'marketplaces', 'settings']);
+const TELAS_TRANSVERSAIS = new Set(['approvals', 'billing', 'casca-e2e', 'conteudos', 'dashboard', 'flows', 'integracoes',
+  'marketplaces', 'meu-atendente', 'settings']);
+
+// Zonas por cliente (ADR 0020): cada cliente é um app próprio no repositório `pruma-painel-<zona>`,
+// que publica no merge da `main` e enxerga o núcleo pelo submódulo `nucleo/`, fixo num SHA. O
+// `pruma-painel` sozinho é o Console da Pruma, não zona. Até 27/11/2026 a triagem tratava o repo de
+// zona como satélite comum: spec, pasta e núcleo saíam "não se aplica".
+const ehZona = (repo) => /^pruma-painel-[a-z0-9-]+$/.test(repo || '');
+// Serviço próprio dos agentes (ADR 0022): multi-tenant, fala com o núcleo como uma zona, pela porta.
+const MOTOR = 'pruma-motor-agentes';
+// O PR semanal do robô do núcleo na zona (scripts/zona/robo-nucleo.sh): move o submódulo e recopia os moldes.
+// O nome da branch sozinho não basta (revisão do #1781): só conta como robô o PR que mexe apenas no que o
+// robô mexe. Qualquer outro arquivo na branch `robo/nucleo` devolve a régua inteira. Limite aceito: um
+// `ci.yml` editado à mão numa branch com esse nome e só esses arquivos passa como cópia do molde.
+const SO_O_ROBO_MEXE = /^(nucleo|\.gitmodules|\.claude\/settings\.json|\.github\/workflows\/ci\.yml)$/;
+const ehPrDoRobo = (pr) => ehZona(pr.repo) && pr.headRefName === 'robo/nucleo' && (pr.files || []).every((f) => SO_O_ROBO_MEXE.test(f.path));
 // Grafia antiga → nome da pasta de tela (regra "Onde mora o código de cada cliente", apps/web/CLAUDE.md).
 const CANONICO = { medluzline: 'medluz', minasloc: 'minaslocc' };
 
 let telasCache;
+// A árvore da master veio? Desde a F3 a lista de pastas de cliente em `(dashboard)/` pode ser VAZIA de
+// verdade; vazia não quer dizer "não carregou" (a detecção de cliente novo sumia, 27/11/2026).
+let telasCarregadas = false;
 /** Os nomes canônicos de cliente: as pastas de tela de `(dashboard)/` na master, menos as transversais. */
 function pastasDeTela() {
   if (!telasCache) {
@@ -39,6 +56,7 @@ function pastasDeTela() {
       telasCache = [...new Set(arvoreDe('master')
         .map((p) => (p.match(/^apps\/web\/src\/app\/\(dashboard\)\/([^/]+)\//) || [])[1])
         .filter(Boolean))].filter((n) => !TELAS_TRANSVERSAIS.has(n));
+      telasCarregadas = true;
     } catch {
       telasCache = []; // sem a árvore, vale só a lista de apelidos — o sinal de pasta diz que não avaliou
     }
@@ -66,13 +84,33 @@ function telasNovasDe(caminhos, telasDaMaster) {
 function definirTelasDoPr(caminhos) {
   telasDoPr = [];
   pastasDeTela(); // carrega a da master antes de comparar
-  telasDoPr = telasCache.length ? telasNovasDe(caminhos, telasCache) : []; // sem a master, nada é "novo"
+  telasDoPr = telasNovasSeAvaliou(caminhos, telasCarregadas, telasCache);
   return telasDoPr;
+}
+/** Sem a árvore da master, nada é "novo"; com ela, até uma lista vazia de pastas vale. */
+const telasNovasSeAvaliou = (caminhos, avaliou, daMaster) => (avaliou ? telasNovasDe(caminhos, daMaster) : []);
+
+let fichasCache;
+/** As fichas que são de cliente: zona de módulo (`marketplaces`) é produto de todos, como a tela dela. */
+function fichasDeClientes(caminhos) {
+  return caminhos.map((p) => (p.match(/^infra\/zonas\/fichas\/([a-z0-9-]+)\.json$/) || [])[1]).filter((n) => n && !TELAS_TRANSVERSAIS.has(n));
+}
+/** As zonas com ficha em `infra/zonas/fichas/` na master. Desde a F3 (13/11/2026) o cliente saiu de
+ *  `(dashboard)/`, e só as pastas de tela já não diziam quem é cliente (kmove, inter, santarosa…). */
+function zonasDasFichas() {
+  if (!fichasCache) {
+    try {
+      fichasCache = fichasDeClientes(arvoreDe('master'));
+    } catch {
+      fichasCache = [];
+    }
+  }
+  return fichasCache;
 }
 
 /** Nomes que identificam cliente num caminho (sem hífen, como o resto do script compara). */
 function clientes() {
-  return [...new Set([...APELIDOS, ...pastasDeTela().map((n) => n.replace(/-/g, '')), ...Object.keys(CANONICO)])];
+  return [...new Set([...APELIDOS, ...pastasDeTela().map((n) => n.replace(/-/g, '')), ...zonasDasFichas().map((n) => n.replace(/-/g, '')), ...Object.keys(CANONICO)])];
 }
 
 // Arquivo gerado: não se revisa e não conta tamanho.
@@ -148,7 +186,7 @@ function nucleoTocado(pr) {
   if (!NUCLEO) return { cliente: null, arquivos: [], ramos: [], semLista: true };
   const cliente = clienteDoPr(pr);
   const arquivos = pr.files.map((f) => f.path)
-    .filter((p) => NUCLEO.some((re) => re.test(p)) && !/\.(test|spec)\.tsx?$/.test(p));
+    .filter((p) => NUCLEO.some((re) => re.test(p)) && !NAO_RODA_EM_PRODUCAO.test(p));
   if (!cliente || !arquivos.length) return { cliente, arquivos: [], registro: [], ramos: [] };
   const diff = diffDe(pr);
   const nomes = clientes().join('|');
@@ -167,6 +205,11 @@ function nucleoTocado(pr) {
   const ehRegistro = (a) => {
     const f = pr.files.find((x) => x.path === a);
     if (!f) return false;
+    // Desde o ADR 0020 a tela do cliente mora na zona, e o menu vem do manifesto dela. Registrar tela
+    // de cliente nas listas antigas (`telas.ts`, `org-telas.ts`, catálogo do menu) é pôr o cliente no
+    // núcleo de novo. O registro que vale é o da zona na costura (`ZONAS_REMOTAS`); nas listas antigas,
+    // só a retirada da entrada do próprio cliente (a saída para a zona) continua sendo registro.
+    if (!REGISTRO_DE_ZONA.test(a) && f.additions > 0) return false;
     // Ramo por cliente nunca é registro, mesmo citando o cliente — é exatamente a lógica que o
     // sinal existe para pegar (o `if prime` do #666).
     if (ramos.some((r) => r.startsWith(`${a}:`))) return false;
@@ -200,6 +243,9 @@ function nucleoTocado(pr) {
   const remocao = arquivos.filter((a) => !registro.includes(a) && ehRemocao(a));
   return { cliente, arquivos: arquivos.filter((a) => !registro.includes(a) && !remocao.includes(a)), registro, remocao, ramos };
 }
+
+// O ponto onde a zona se registra no núcleo: a chave, o endereço e o lugar no menu de cada zona.
+const REGISTRO_DE_ZONA = /^apps\/web\/src\/zonas\/manifestos-remotos\.ts$/;
 
 // `curta` é `longa` com trechos tirados (subsequência de caracteres, na ordem).
 function sequenciaContida(curta, longa) {
@@ -236,14 +282,19 @@ function fluxosForaDoRepo(pr) {
 
 function duplicacoes(pr) {
   const fora = fluxosForaDoRepo(pr);
-  if (pr.repo !== PLATAFORMA || !PADROES.length || !clienteDoPr(pr)) return fora;
+  if (pr.repo === MOTOR) return [...fora, ...doMotor(pr)];
+  // Na zona, todo o repositório é do cliente: não precisa achar de quem é o PR. O que a zona usa do
+  // núcleo vem pela porta, e a credencial nunca sai do núcleo (ADR 0020, emenda da F3).
+  const daZona = ehZona(pr.repo);
+  if (!daZona && (pr.repo !== PLATAFORMA || !PADROES.length || !clienteDoPr(pr))) return fora;
+  const naZona = daZona ? ' — na zona, pedir ao núcleo pela porta (`/api/zona/integracao`; a credencial não sai do núcleo, ADR 0020)' : '';
   const out = [...fora];
   for (const [arq, linhas] of Object.entries(diffDe(pr))) {
     if (/\.(test|spec)\.|\.md$|(^|\/)tests?\/|\.env\.example$|^\.planning\//.test(arq)) continue;
     for (const l of linhas) {
       if (/^\s*(\/\/|\*|#)/.test(l)) continue;
       const p = PADROES.find((x) => x.re.test(l));
-      if (p) out.push({ arq, trecho: l.trim().slice(0, 90), usar: p.usar });
+      if (p) out.push({ arq, trecho: l.trim().slice(0, 90), usar: p.usar + naZona });
     }
   }
   // um aviso por (arquivo, capacidade): repetir a mesma linha em 10 lugares não informa mais
@@ -428,7 +479,7 @@ function verPr(repo, n) {
   const k = `${repo}#${n}`;
   if (!cache.has(k)) {
     cache.set(k, { repo, ...JSON.parse(gh(['pr', 'view', String(n), '-R', `${ORG}/${repo}`, '--json',
-      'number,title,author,baseRefName,headRefName,headRefOid,files,commits,url,isDraft,state,labels'])) });
+      'number,title,author,baseRefName,headRefName,headRefOid,files,commits,url,isDraft,state,labels,isCrossRepository'])) });
   }
   return cache.get(k);
 }
@@ -659,6 +710,82 @@ function whensDe(pr) {
   return pr.whens;
 }
 
+// O robô de migration (`.github/workflows/migration-renumera.yml`) renumera sozinho a branch que
+// fica com migration repetida quando OUTRA mudança de banco entra na master — se o conflito ficar
+// só em `apps/web/db/migrations/`. Fora delas (`schema.ts`, a foto do catálogo) ele para. Decisão
+// do dono em 11/11/2026: a triagem só alarma o que o robô não resolve (antes, quatro PRs abertos
+// com a 0285 viravam quatro 🔴). A simulação é a do próprio robô (`classificar`), com a ponta do
+// outro PR no lugar da master: "depois que o outro entrar, este conflita fora das migrations?".
+// `null` = não deu para simular (commit fora do clone, git velho): fica o alarme.
+let robo;
+function roboDeMigration() {
+  if (robo === undefined) {
+    try {
+      robo = require('../../../scripts/pruma/migration-robo.cjs');
+    } catch {
+      robo = null;
+    }
+  }
+  return robo;
+}
+const temCommit = (sha) => {
+  try {
+    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+};
+const simulacoes = new Map();
+function oQueORoboFaz(outro, este) {
+  const k = `${outro.headRefOid}..${este.headRefOid}`;
+  if (simulacoes.has(k)) return simulacoes.get(k);
+  let r = null;
+  const rb = roboDeMigration();
+  // Fork o robô pula (não tem a branch para empurrar o commit).
+  if (rb && !este.isCrossRepository) {
+    try {
+      const faltam = [outro.headRefOid, este.headRefOid].filter((sha) => !temCommit(sha));
+      if (faltam.length) execFileSync('git', ['fetch', '--no-tags', '--quiet', 'origin', ...faltam], { stdio: 'ignore', timeout: 120000 });
+      // O robô lê `apps/web/db/migrations` como pathspec relativo: de uma subpasta, não acha
+      // migration nenhuma e responde "nada" (medido em 11/11/2026, rodando da pasta da skill).
+      const antes = process.cwd();
+      process.chdir(sh('git', ['rev-parse', '--show-toplevel']).trim());
+      try {
+        r = rb.classificar(outro.headRefOid, este.headRefOid);
+      } finally {
+        process.chdir(antes);
+      }
+    } catch {
+      r = null;
+    }
+  }
+  simulacoes.set(k, r);
+  return r;
+}
+// O que a pessoa faz em cada arquivo em que o robô para.
+const COMO_RESOLVER = [
+  [/^apps\/web\/db\/schema\.ts$/, 'junte as duas mudanças no schema.ts'],
+  [/__snapshots__\/consulta-banco-catalogo\.txt$/, 'refaça a foto do catálogo (`npx vitest run src/lib/plataforma/consulta-banco-catalogo.test.ts -u` em apps/web)'],
+];
+const comoResolver = (arquivos) => [...new Set(arquivos.map((f) => (COMO_RESOLVER.find(([re]) => re.test(f)) || [, 'resolva o conflito'])[1]))].join('; ');
+
+function avisoDeMigration(o, mesmoNumero, sim, repo = PLATAFORMA) {
+  const nomes = mesmoNumero.map((p) => p.split('/').pop()).join(', ');
+  if (sim && sim.acao === 'parar') {
+    const qual = mesmoNumero.length ? `migration com o mesmo número do #${o.number}: ${nomes}` : `migration junto com a do #${o.number}`;
+    return { resolve: false, texto: `${qual} — o robô para: depois do merge do #${o.number}, este PR conflita fora das migrations em ${lista(sim.arquivos, 4)}. Quem entrar depois: traga a master (\`git merge origin/master\`), ${comoResolver(sim.arquivos)} e rode \`npm run db:renumerar\` em apps/web` };
+  }
+  if (!mesmoNumero.length) return null;
+  if (sim && sim.acao === 'renumerar') {
+    return { resolve: true, texto: `robô renumera: mesmo número de migration do #${o.number} (${nomes}) — o conflito fica só em apps/web/db/migrations/, e o robô renumera sozinho depois do merge do outro` };
+  }
+  const porque = sim ? `o robô não age: ${sim.motivo}`
+    : repo !== PLATAFORMA ? 'neste repositório não há robô de migration: quem entrar depois traz a main e gera a migration de novo'
+      : 'não deu para simular o robô';
+  return { resolve: false, texto: `migration com o mesmo número do #${o.number}: ${nomes} (${porque})` };
+}
+
 // PR de promoção (master → production): leva o que já está na master. Colisão com PR aberto
 // para a master não se aplica a ele — é problema daqueles PRs com a master, não da release.
 const ehPromocao = (pr) => pr.repo === PLATAFORMA && pr.baseRefName === 'production' && pr.headRefName === 'master';
@@ -683,20 +810,32 @@ function colisoes(pr, abertos, baseMigs) {
     const mesmoArquivo = dele.filter((p) => migs.includes(p));
     const commitsDele = new Set(o.commits.map((c) => c.oid));
     const herdados = pr.commits.filter((c) => commitsDele.has(c.oid)).length;
-    if (mesmoNumero.length) out.push(`migration com o mesmo número do #${o.number}: ${mesmoNumero.map((p) => p.split('/').pop()).join(', ')}`);
+    // Os dois com migration: o journal conflita sempre, e é o robô que decide se resolve.
+    // O robô de migration é da plataforma: a zona tem journal próprio (ADR 0020, decisão 6) e nenhum robô.
+    const sim = pr.repo === PLATAFORMA && migs.length && dele.length ? oQueORoboFaz(o, pr) : null;
+    const repetido = avisoDeMigration(o, mesmoNumero, sim, pr.repo);
+    if (repetido) out.push(repetido.texto);
     // `when` menor que o de uma irmã aberta: se ela entrar antes, a minha é pulada em produção.
+    // Quando o robô renumera, ele põe o `when` acima do topo da master (`conferir`, item 5).
     const meusWhens = Object.entries(whensDe(pr)).filter(([tag]) => !mesmoArquivo.some((p) => p.endsWith(`${tag}.sql`)));
     const delesWhens = Object.entries(whensDe(o)).filter(([tag]) => !migs.some((p) => p.endsWith(`${tag}.sql`)));
     for (const [tag, w] of meusWhens) {
       const maiores = delesWhens.filter(([, w2]) => w2 > w).map(([t]) => t);
-      if (maiores.length) out.push(`\`when\` de ${tag} é MENOR que o de ${maiores.join(', ')} (#${o.number}): se o #${o.number} entrar antes, esta migration é pulada em silêncio em produção`);
+      if (maiores.length && sim && sim.acao === 'renumerar') out.push(`robô renumera: \`when\` de ${tag} é menor que o de ${maiores.join(', ')} (#${o.number}) — a renumeração do robô depois do merge do outro põe o \`when\` acima do topo`);
+      else if (maiores.length) out.push(`\`when\` de ${tag} é MENOR que o de ${maiores.join(', ')} (#${o.number}): se o #${o.number} entrar antes, esta migration é pulada em silêncio em produção`);
     }
     if (mesmoArquivo.length) out.push(`carrega a mesma migration do #${o.number} (trabalho embutido de outro PR)`);
     if (herdados) out.push(`${herdados} commit(s) que também estão no #${o.number} — PR embutido/empilhado`);
     // PR embutido já foi dito acima; aqui é o caso de dois PRs INDEPENDENTES no mesmo código.
     // A promoção leva o conteúdo da master (não é concorrente), e PR empilhado tem base diferente.
     const comparavel = !herdados && !ehPromocao(o) && o.baseRefName === pr.baseRefName;
-    const comuns = comparavel ? arquivosEmComum(pr, o) : [];
+    // Quando o robô resolve o par, o schema.ts e a foto do catálogo entraram no merge simulado sem
+    // conflito: são o par da migration, não trabalho concorrente — avisar "combine a ordem" por eles
+    // era o mesmo alarme com outro nome (#1359, #1362, #1364, #1366, 11/11/2026).
+    // Quando o robô para, os arquivos do conflito já saíram nomeados no alarme de migration.
+    const doPar = sim && sim.acao === 'renumerar' ? (p) => !COMO_RESOLVER.some(([re]) => re.test(p))
+      : sim && sim.acao === 'parar' ? (p) => !sim.arquivos.includes(p) : () => true;
+    const comuns = comparavel ? arquivosEmComum(pr, o).filter(doPar) : [];
     if (comuns.length) out.push(`mexe nos mesmos arquivos que o #${o.number} (${lista(comuns, 4)}): cada um entra sozinho, mas o segundo a entrar tem de atualizar a branch com a base e refazer o trecho — combine a ordem`);
   }
   return out;
@@ -773,7 +912,12 @@ function rotasChamadas(pr, ctx) {
   }
   const rotaDoPr = (o) => o.files.map((f) => f.path).filter((p) => /^apps\/web\/src\/app\/api\/.*\/route\.ts$/.test(p))
     .map((p) => p.replace('apps/web/src/app', '').replace(/\/route\.ts$/, ''));
-  return [...chamadas].map((rota) => {
+  // A zona serve as próprias rotas de ingestão (`/api/n8n/<zona>/…`, ficha em infra/zonas/fichas/): o
+  // Traefik as manda para ela, não para a plataforma. (`/<zona>/api/…` nem casa a busca por `/api/`.) Na kmove#18 (27/11/2026) a rota da própria zona
+  // saía "NÃO existe em produção" como se fosse dependência do núcleo.
+  const nomeDaZona = ehZona(pr.repo) ? pr.repo.replace(/^pruma-painel-/, '') : null;
+  const daPropriaZona = (r) => nomeDaZona && (r.startsWith(`/api/n8n/${nomeDaZona}/`) || r === `/api/n8n/${nomeDaZona}`);
+  return [...chamadas].filter((rota) => !daPropriaZona(rota)).map((rota) => {
     const n8n = rota.startsWith('/api/n8n/');
     if (ctx.prod.has(rota)) return { rota, estado: 'existe em produção' };
     const padrao = padraoPorParametro(ctx.prod, rota);
@@ -865,7 +1009,9 @@ function envExemploDaBase(pr) {
 const PASTAS_POR_CLIENTE = ['apps/web/src/lib/', 'apps/web/scripts/', 'apps/web/tests/e2e/', 'apps/web/tests/integration/', 'docs/'];
 function foraDaPasta(pr) {
   if (pr.repo !== PLATAFORMA) return { itens: [] };
-  const telas = pastasDeTela();
+  // Desde a F3 (13/11/2026) quase nenhum cliente tem pasta em `(dashboard)/`: sem as fichas das zonas,
+  // a lista ficava vazia e a conferência dizia "não avaliei" em todo PR (#1760, 27/11/2026).
+  const telas = [...new Set([...pastasDeTela(), ...zonasDasFichas()])];
   if (!telas.length) return { itens: [], naoAvaliou: true };
   let base;
   try { base = new Set(arvoreDe('master')); } catch { return { itens: [], naoAvaliou: true }; }
@@ -887,9 +1033,124 @@ function foraDaPasta(pr) {
 }
 
 // Arquivo do apps/web/src que não roda em produção: teste (`.test`, `.spec`, `.e2e` — #970),
-// snapshot de teste (#1059), tipo ambiente `.d.ts` (#1003) e texto. Não é núcleo de ninguém: o que
-// ele registra (tabela nova, tipo) tem conferência própria ou quebra no build.
-const NAO_RODA_EM_PRODUCAO = /\.(test|spec|e2e)\.tsx?$|\.d\.ts$|\.md$|(^|\/)__snapshots__\//;
+// snapshot de teste (#1059), fixture de teste (`__fixtures__/`, `.fixture.` — #1603), tipo ambiente
+// `.d.ts` (#1003) e texto. Não é núcleo de ninguém: o que ele registra (tabela nova, tipo) tem
+// conferência própria ou quebra no build.
+const NAO_RODA_EM_PRODUCAO = /\.(test|spec|e2e)\.tsx?$|\.d\.ts$|\.md$|(^|\/)__(snapshots|fixtures)__\/|\.fixture\.[a-z]+$|(^|\/)test-setup[^/]*\.[cm]?[jt]sx?$/;
+
+// ---- Zonas por cliente (ADR 0020) e motor de agentes (ADR 0022) ----
+
+// Copiados do molde pelo robô do núcleo em todo PR `robo/nucleo` (scripts/zona/robo-nucleo.sh:149-164):
+// o `ci.yml` sai de scripts/zona/modelos/ci.yml e o `.claude/settings.json` é regenerado. Mudança à
+// mão nesses dois arquivos some na próxima cópia; e o `ci.yml` acendia "servidor" e "rotina" como se
+// fosse deploy ou agenda nova (#1760, #1770).
+const COPIA_DO_MOLDE = /^(\.github\/workflows\/ci\.yml|\.claude\/settings\.json)$/;
+function moldeEditadoAMao(pr) {
+  if (!ehZona(pr.repo) || ehPrDoRobo(pr)) return [];
+  return pr.files.filter((f) => COPIA_DO_MOLDE.test(f.path)).map((f) => f.path);
+}
+
+// O que protege o núcleo DENTRO da zona: a conferência de migrations (só os schemas `<zona>` e
+// `<zona>_migracoes`, FK para o núcleo só com cascade), o teste "a zona não lê tabela do núcleo", os
+// stubs de tabela do núcleo, o journal da zona e o portão do PR. A máquina da zona já reprova o
+// schema errado e a leitura de `public`; o escape é afrouxar a própria trava, e isso só a triagem vê.
+const TRAVA_DA_ZONA = /^(scripts\/conferir-migrations\.cjs$|scripts\/pruma\/|src\/db\/sem-tabela-do-nucleo\.test\.ts$|src\/db\/nucleo\.ts$|drizzle\.config\.ts$|\.github\/workflows\/pruma-pr-zona\.yml$)/;
+// Ler o banco do núcleo pelo schema do drizzle do submódulo: a zona só lê dado do núcleo pela visão
+// publicada `leitura_<area>.<nome>_vN` e só grava pela porta (ADR 0020, emenda da F3).
+const BANCO_DO_NUCLEO = /from\s+["'`][^"'`]*nucleo\/apps\/web\/(db|src\/db)\b/;
+function travasDaZona(pr) {
+  if (!ehZona(pr.repo) || ehPrDoRobo(pr)) return [];
+  const out = pr.files.filter((f) => TRAVA_DA_ZONA.test(f.path)).map((f) => `trava da zona alterada: ${f.path}`);
+  let diff = {};
+  try { diff = diffDe(pr); } catch { return [...out, 'não avaliou: diff indisponível'] }
+  for (const [arq, linhas] of Object.entries(diff)) {
+    if (ARQUIVO_DE_TESTE.test(arq) || /\.md$/.test(arq)) continue;
+    if (linhas.some((l) => BANCO_DO_NUCLEO.test(l) && !/^\s*(\/\/|\*)/.test(l))) out.push(`${arq} lê o banco do núcleo pelo schema do submódulo, fora da visão publicada _vN`);
+  }
+  return out;
+}
+
+// A porta do núcleo que as zonas chamam (`/api/zona/*`) e o que responde por ela.
+const PORTA_DO_NUCLEO = /^apps\/web\/src\/(app\/api\/zona\/|lib\/plataforma\/zona\/)/;
+/** Arquivos da porta que o SHA tem e a `production` não. A zona roda o código do núcleo daquele SHA, mas
+ *  chama a porta do núcleo que está NO AR: porta nova fora de produção quebra a zona no merge dela. */
+function portaForaDeProducao(sha) {
+  const files = JSON.parse(gh(['api', `repos/${ORG}/${PLATAFORMA}/compare/production...${sha}`])).files || [];
+  return { porta: arquivosDaPorta(files.map((f) => f.filename)), parcial: files.length >= 300 };
+}
+/** Só o que roda: teste e texto da porta não quebram zona nenhuma. */
+const arquivosDaPorta = (caminhos) => caminhos.filter((p) => PORTA_DO_NUCLEO.test(p) && !NAO_RODA_EM_PRODUCAO.test(p));
+/** O PR da zona move o submódulo `nucleo/`? Devolve de/para e a porta que ainda não está em produção.
+ *  O robô mira a `production` desde 02/12/2026 (SPEC-2026-12-02-zonas-nucleo-so-com-impacto); o PR de
+ *  zona feito à mão ainda pode subir o pin para um SHA da `master`, e é ele que esta conferência pega. */
+function versaoDoNucleo(pr, comparar = portaForaDeProducao) {
+  if (!ehZona(pr.repo) || !pr.files.some((f) => f.path === 'nucleo')) return null;
+  let novas = [];
+  let velhas = [];
+  try {
+    novas = diffDe(pr).nucleo || [];
+    velhas = (pr.removidas && pr.removidas.nucleo) || [];
+  } catch { /* abaixo vira "não avaliou" */ }
+  const sha = (ls) => ((ls.join('\n').match(/Subproject commit ([0-9a-f]{7,40})/) || [])[1]);
+  const para = sha(novas);
+  const de = sha(velhas);
+  if (!para) return { de, para, erro: 'não avaliou: o diff do submódulo nucleo não veio' };
+  try {
+    return { de, para, ...comparar(para) };
+  } catch (e) {
+    return { de, para, erro: `não avaliou: comparação com a production falhou (${String(e.message).split('\n')[0].slice(0, 80)})` };
+  }
+}
+
+// O motor de agentes nunca guarda credencial de cliente e nunca chama a zona direto: integração do
+// cliente vai pela porta (`/api/zona/integracao`), e ferramenta é a operação `ferramenta` da porta,
+// que o núcleo confere e repassa pela costura (ADR 0022, decisões a.3 e b). A única credencial dele
+// é a do modelo, que é da Pruma.
+const INTEGRACAO_DE_CLIENTE = /(ZOHO|OUTLOOK|APOLLO|EVOLUTION|WHATSAPP|GUPSHUP|BRUNING|CONTA_AZUL|MERCADO_?LIVRE|SHOPEE|TINY|BSOFT|CHATWOOT)/;
+const ZONA_DIRETO = /pruma-painel-[a-z0-9-]+|\/api\/costura\b/;
+function doMotor(pr) {
+  if (pr.repo !== MOTOR) return [];
+  const out = [];
+  let leituras = new Map();
+  try { leituras = leiturasDeVariavel(pr); } catch { return [{ arq: '(diff)', trecho: 'não avaliou: diff indisponível', usar: 'a porta do núcleo' }]; }
+  for (const [nome, v] of leituras) {
+    if (!INTEGRACAO_DE_CLIENTE.test(nome)) continue;
+    out.push({ arq: [...v.arquivos][0] || '.env.example', trecho: `credencial de integração do cliente: ${nome}`, usar: 'a porta do núcleo (`/api/zona/integracao`): a credencial do cliente nunca sai do núcleo (ADR 0022, decisão b)' });
+  }
+  for (const [arq, linhas] of Object.entries(diffDe(pr))) {
+    if (ARQUIVO_DE_TESTE.test(arq) || /\.md$|^\.planning\//.test(arq)) continue;
+    const l = linhas.find((x) => ZONA_DIRETO.test(x) && !/^\s*(\/\/|\*|#)/.test(x));
+    if (l) out.push({ arq, trecho: l.trim().slice(0, 90), usar: 'a operação `ferramenta` da porta do núcleo, que confere a org e repassa à zona pela costura (ADR 0022, decisão a.3)' });
+  }
+  return out;
+}
+
+// ADR 0023 (20/11/2026): feature nova nasce ligada. A chave de ambiente só existe como freio
+// (`desligado`, `ensaio`): com ela vazia, o comportamento novo vale. A leitura que compara com um valor
+// "verdadeiro" (`=== "1"`, `== "true"`) ou cai num padrão "falso" (`?? "false"`, `get("X", "0")`)
+// é o interruptor que LIGA: sem alguém gravar a chave no Coolify, a entrega não funciona.
+const VERDADE = '["\'`](?:1|true|sim|on|yes|ligad[oa])["\'`]';
+// Sem "0": `TIMEOUT || "0"` é número, não interruptor. `!== "1"` também não entra: com a variável vazia a
+// feature roda, que é a forma de freio que o ADR pede (verificação, 27/11/2026).
+const FALSO = '["\'`](?:false|off|desligad[oa])["\'`]';
+const ANTES_JS = '^(?:\\?\\.\\w+\\(\\)|\\.\\w+\\(\\)|\\))*\\s*';
+const LIGA_JS = new RegExp(`${ANTES_JS}===?\\s*${VERDADE}|${ANTES_JS}(?:\\?\\?|\\|\\|)\\s*${FALSO}`, 'i');
+const LIGA_PY = new RegExp(`^["']\\s*\\]?\\s*(?:,\\s*(?:default\\s*=\\s*)?(?:${FALSO}|["']0["']|""|''|None))?\\s*\\)?(?:\\.\\w+\\(\\))*\\s*(?:==|in)\\s*[\\(\\[\\{]?\\s*${VERDADE}|^["']\\s*,\\s*(?:default\\s*=\\s*)?${FALSO}`, 'i');
+/** As variáveis que o diff lê como interruptor de ligar (vazia = desligada). */
+function chavesQueLigam(pr) {
+  const out = new Set();
+  for (const [p, linhas] of Object.entries(diffDe(pr))) {
+    if (/\.(test|spec)\.|\.md$|(^|\/)tests?\//.test(p) || EXEMPLO_DE_ENV.test(p)) continue;
+    for (const l of linhas) {
+      for (const m of l.matchAll(LEITURA_DIRETA)) {
+        const resto = l.slice(m.index + m[0].length);
+        if (m[1] ? LIGA_JS.test(resto) : LIGA_PY.test(resto)) out.add(m[1] || m[2] || m[3]);
+      }
+      for (const m of l.matchAll(LEITURA_POR_INDICE)) if (m[1] && LIGA_JS.test(l.slice(m.index + m[0].length))) out.add(m[1]);
+    }
+  }
+  return [...out];
+}
 
 function sinaisDoPr(pr, ctx) {
   const telasNovas = pr.repo === PLATAFORMA ? definirTelasDoPr(pr.files.filter((f) => f.additions > 0).map((f) => f.path)) : definirTelasDoPr([]);
@@ -899,13 +1160,19 @@ function sinaisDoPr(pr, ctx) {
     : [];
   const migs = migrationsDe(pr);
   const nucleo2 = nucleoTocado(pr);
+  // Zona de um cliente só: não há "código comum do satélite" que chegue a outros clientes. O
+  // Marketplaces é zona de módulo, com 5 orgs (ADR 0020, "O que segue em aberto"): continua comum.
+  const deUmCliente = ehZona(pr.repo) && pr.repo !== 'pruma-painel-marketplaces';
   return {
     pr,
     telasNovas,
     linhas: escritos.reduce((s, f) => s + f.additions + f.deletions, 0),
     gerados: pr.files.length - escritos.length,
     nucleo,
-    zonas: ZONAS.map((z) => ({ ...z, arquivos: escritos.map((f) => f.path).filter((p) => zonasDoArquivo(p).includes(z)) })).filter((z) => z.arquivos.length),
+    zonas: ZONAS.filter((z) => !(z.id === 'nucleo-satelite' && deUmCliente)).map((z) => ({ ...z, arquivos: escritos.map((f) => f.path).filter((p) => !(ehZona(pr.repo) && COPIA_DO_MOLDE.test(p)) && zonasDoArquivo(p).includes(z)) })).filter((z) => z.arquivos.length),
+    molde: moldeEditadoAMao(pr),
+    travasZona: travasDaZona(pr),
+    versaoNucleo: versaoDoNucleo(pr),
     migs,
     sql: analisarSql(migs.flatMap((p) => diffDe(pr)[p] || [])),
     colisoes: colisoes(pr, ctx.abertos, ctx.baseMigs),
@@ -921,7 +1188,7 @@ function sinaisDoPr(pr, ctx) {
       // Todo arquivo compartilhado que o PR escreve, menos o registro de tela e a remoção genérica,
       // que já têm leitura própria em `nucleoTocado`.
       const ja = new Set([...(nucleo2.registro || []), ...(nucleo2.remocao || [])]);
-      const arquivos = [...new Set([...nucleo2.arquivos, ...nucleo, ...escritos.map((f) => f.path).filter((p) => ZONAS.find((z) => z.id === 'nucleo-satelite').re.test(p) && !ARQUIVO_DE_TESTE.test(p))])]
+      const arquivos = [...new Set([...nucleo2.arquivos, ...nucleo, ...escritos.map((f) => f.path).filter((p) => !deUmCliente && ZONAS.find((z) => z.id === 'nucleo-satelite').re.test(p) && !ARQUIVO_DE_TESTE.test(p))])]
         // snapshot de teste não roda em produção: o que ele registra (tabela nova) já tem conferência própria
         .filter((a) => !ja.has(a) && !NAO_RODA_EM_PRODUCAO.test(a));
       try {
@@ -946,6 +1213,13 @@ function sinaisDoPr(pr, ctx) {
         return variaveisNovas(pr, envExemploDaBase(pr));
       } catch {
         return ['não avaliou: diff indisponível'];
+      }
+    })(),
+    liga: (() => {
+      try {
+        return chavesQueLigam(pr);
+      } catch {
+        return [];
       }
     })(),
   };
@@ -988,6 +1262,8 @@ const CONFERENCIAS = [
 ];
 
 const DE_MIGRATION = /^(migration |`when`)/;
+// Colisão que o robô de migration resolve sozinho: nota, não alarme (ver `oQueORoboFaz`).
+const DO_ROBO = /^robô renumera: /;
 
 // Contrato de ingestão: os quatro casos mais caros da garimpagem de 16/10/2026 foram payload que
 // o teste não tinha — #232 (lote com chave repetida, 500 no 1º ciclo real do Trakx), #694 (Medluz:
@@ -1048,12 +1324,16 @@ function contratoDeIngestao(s) {
   const { pr } = s;
   if (pr.repo === PLATAFORMA) {
     const rotas = pr.files.map((f) => f.path).filter((p) => ROTA_DE_INGESTAO.test(p) && !ARQUIVO_DE_TESTE.test(p));
+    // A porta das zonas (ADR 0020): cada zona roda fixada num SHA do núcleo e chama a porta que está no
+    // ar. Mudar a forma de uma operação quebra a zona em produção sem nenhum PR dela.
+    const porta = pr.files.map((f) => f.path).filter((p) => PORTA_DO_NUCLEO.test(p) && !NAO_RODA_EM_PRODUCAO.test(p));
     // Pelo CAMINHO, sem exigir zod: o #824 mudou a regra do lote num laço, sem linha de validação.
     const libs = pr.files.map((f) => f.path).filter((p) => LIB_DE_INGESTAO.test(p) && !ARQUIVO_DE_TESTE.test(p) && !/\.md$/.test(p));
-    const tocados = [...rotas, ...libs];
+    const tocados = [...new Set([...rotas, ...libs, ...porta])];
     if (!tocados.length) return { estado: 'limpo', fato: 'não muda rota nem validação de ingestão' };
     const fixture = pr.files.some((f) => /fixture|payload-real|amostra/i.test(f.path));
-    return { estado: 'acendeu', fato: `${lista(tocados, 4)} · teste com payload real no diff: ${fixture ? 'sim' : 'NÃO'}`, caminhos: tocados };
+    const dasZonas = porta.length ? ' · porta das zonas: zona fixada num núcleo antigo segue chamando a forma de antes' : '';
+    return { estado: 'acendeu', fato: `${lista(tocados, 4)} · teste com payload real no diff: ${fixture ? 'sim' : 'NÃO'}${dasZonas}`, caminhos: tocados };
   }
   // Satélite: o workflow pode morar em qualquer repo (Iris#10 estava no pruma-iris, e a 1ª versão
   // só lia o pruma-n8n-workflows).
@@ -1298,6 +1578,7 @@ function codigoSemTeste(pr) {
 function conferencias(s) {
   const { pr } = s;
   const plataforma = pr.repo === PLATAFORMA;
+  const daZona = ehZona(pr.repo);
   const integracao = plataforma ? 'master' : 'main';
   const zona = (id) => (s.zonas.find((z) => z.id === id) || { arquivos: [] }).arquivos;
   const c = (estado, fato) => ({ estado, fato });
@@ -1305,12 +1586,14 @@ function conferencias(s) {
   const r = {};
 
   const temSpec = pr.files.some((f) => /\.planning\/workstreams\/.*SPEC-/.test(f.path));
-  r.spec = !plataforma ? c('na', 'satélite: a spec mora na plataforma')
+  r.spec = daZona ? c('na', 'zona: o pruma-pr-gate da zona confere o SPEC na plataforma')
+    : !plataforma ? c('na', 'satélite: a spec mora na plataforma')
     : ehPromocao(pr) ? c('na', 'promoção master → production')
       : temSpec ? c('limpo', 'SPEC no diff') : c('acendeu', 'sem SPEC- no diff');
 
   const colMig = s.colisoes.filter((x) => DE_MIGRATION.test(x));
-  r.migration = acende(colMig, `${s.migs.length} migration(s), número livre`, s.migs.length ? null : 'sem migration');
+  const doRobo = s.colisoes.filter((x) => DO_ROBO.test(x)).map((x) => x.replace(DO_ROBO, ''));
+  r.migration = acende(colMig, doRobo.length ? `o robô renumera sozinho: ${lista(doRobo, 4)}` : `${s.migs.length} migration(s), número livre`, s.migs.length ? null : 'sem migration');
 
   const carga = [...s.sql.tabelasNovas.map((t) => `tabela nova ${t}`), ...s.sql.allowGrowth.map((a) => `válvula de crescimento ${a}`),
     ...zona('ingestao')];
@@ -1323,14 +1606,20 @@ function conferencias(s) {
 
   const nucleo = s.nucleo2.semLista ? ['não avaliou: references/nucleo-protegido.txt ausente']
     : [...s.nucleo2.arquivos, ...s.nucleo2.ramos, ...(s.nucleo2.remocao || []), ...zona('nucleo-satelite'),
-      ...(s.nucleo2.arquivos.length ? [] : s.nucleo)];
-  r.nucleo = acende(nucleo, s.nucleo2.registro && s.nucleo2.registro.length ? 'só registro de tela do cliente' : 'só pastas de cliente');
+      ...(s.nucleo2.arquivos.length ? [] : s.nucleo),
+      // ADR 0020, atualização de 16/11: cliente novo nasce em zona (infra/zonas/CLIENTE-NOVO.md).
+      ...(s.telasNovas || []).map((t) => `cliente novo no núcleo: (dashboard)/${t} — cliente novo nasce em zona (ADR 0020)`),
+      ...(s.travasZona || []),
+      // Decisão do dono, 27/11/2026: a cópia do molde não acende servidor nem rotina; vira achado aqui.
+      ...(s.molde || []).map((p) => `${p} editado à mão: será sobrescrito pelo robô do núcleo na próxima cópia — mude o molde no núcleo (scripts/zona/)`)];
+  r.nucleo = acende(nucleo, daZona ? 'travas da zona intactas, sem leitura do banco do núcleo'
+    : s.nucleo2.registro && s.nucleo2.registro.length ? 'só registro da zona na costura' : 'só pastas de cliente');
   r.nucleo = comImpacto(r.nucleo, s);
 
   r.duplica = acende(s.duplica.map((d) => `${d.arq} → usar ${d.usar}`), 'nada do catálogo de padrões');
 
-  const pasta = s.pasta.naoAvaliou ? ['não avaliou: sem a árvore da master'] : [...s.pasta.itens, ...s.telasNovas.map((t) => `cliente novo: ${t}`)];
-  r.pasta = acende(pasta, 'arquivos novos na pasta do cliente', plataforma ? null : 'satélite');
+  const pasta = s.pasta.naoAvaliou ? ['não avaliou: sem a árvore da master'] : s.pasta.itens;
+  r.pasta = acende(pasta, 'arquivos novos na pasta do cliente', plataforma ? null : daZona ? 'zona: o repositório inteiro é do cliente' : 'satélite');
 
   r.camada = acende(s.camada || [], 'nenhuma válvula do lint de camada', plataforma ? null : 'satélite');
 
@@ -1344,13 +1633,20 @@ function conferencias(s) {
     : pr.baseRefName !== integracao ? c('acendeu', `base ${pr.baseRefName}, não ${integracao} — PR empilhado`) : c('limpo', `base ${integracao}`);
 
   const ordem = [
-    ...s.colisoes.filter((x) => !DE_MIGRATION.test(x)),
+    ...s.colisoes.filter((x) => !DE_MIGRATION.test(x) && !DO_ROBO.test(x)),
     ...s.rotas.filter((x) => x.bloqueia).map((x) => `${x.rota}: ${x.estado}`),
     ...(s.lote.length ? [`satélite com outros PRs abertos: ${s.lote.map((n) => `#${n}`).join(', ')}`] : []),
   ];
-  r.ordem = acende(ordem, s.rotas.length ? 'rotas chamadas já em produção' : 'sem dependência de outro PR');
+  const vn = s.versaoNucleo;
+  const salto = vn ? `núcleo da zona ${vn.de ? vn.de.slice(0, 8) : '?'} → ${vn.para ? vn.para.slice(0, 8) : '?'}` : '';
+  if (vn && vn.erro) ordem.push(`${salto}: ${vn.erro}`);
+  else if (vn && vn.porta.length) ordem.push(`${salto} traz porta do núcleo que ainda não está em produção (${lista(vn.porta, 3)}): a zona só mergeia depois da promoção`);
+  r.ordem = acende(ordem, vn ? `${salto}, porta igual à de produção${vn.parcial ? ' (comparação limitada a 300 arquivos)' : ''}`
+    : s.rotas.length ? 'rotas chamadas já em produção' : 'sem dependência de outro PR');
 
-  r.variavel = acende([...new Set([...(s.variaveis || []), ...s.envs])], 'nenhuma variável nova em relação à base');
+  const liga = new Set(s.liga || []);
+  r.variavel = acende([...new Set([...(s.variaveis || []), ...s.envs])]
+    .map((v) => (liga.has(v) ? `${v} — vazia = desligada: a feature nova nasce ligada, a chave só pode ser freio (ADR 0023)` : v)), 'nenhuma variável nova em relação à base');
   const wf = [...s.workflows, ...s.dispensas.map((d) => `dispensa de telemetria: ${d}`)];
   r.workflow = acende(wf, 'nada a apontar', pr.repo === 'pruma-n8n-workflows' || wf.length ? null : 'não é o repo do n8n');
   r.contrato = contratoDeIngestao(s);
@@ -1392,6 +1688,7 @@ function imprimir(s) {
     `autor: ${pr.author.login} · base: ${pr.baseRefName} · head: ${pr.headRefOid.slice(0, 7)} · ${s.linhas} linhas à mão (+${s.gerados} gerados ignorados)${pr.isDraft ? ' · RASCUNHO' : ''}`,
     `url: ${pr.url}`];
   if (pr.repo === PLATAFORMA) out.push(`spec no diff: ${pr.files.some((f) => /\.planning\/workstreams\/.*SPEC-/.test(f.path)) ? 'sim' : 'NÃO'}`);
+  else if (ehZona(pr.repo)) out.push(`zona: merge na ${integracao} publica em produção, sem promoção (ADR 0020)`);
   else out.push(`satélite: merge na ${integracao} publica em produção`);
   if (ehPromocao(pr)) out.push('promoção master → production: colisão com PRs abertos não se aplica; o que vale é o conteúdo da release, o prod-sim e a imagem');
   else if (pr.baseRefName !== integracao) out.push(`! base não é ${integracao} (${pr.baseRefName}) — PR empilhado`);
@@ -1408,15 +1705,25 @@ function imprimir(s) {
     out.push(`! NÚCLEO — só REMOÇÃO genérica (sem ramo por cliente; 🟡, decisão do dono — mudança do núcleo para todos): ${lista(s.nucleo2.remocao, 6)}`);
   }
   if (s.nucleo2.registro && s.nucleo2.registro.length) {
-    out.push(`núcleo: só REGISTRO de tela do cliente ${s.nucleo2.cliente} (ponto de extensão que todo cliente usa, sem lógica nova): ${lista(s.nucleo2.registro, 6)}`);
+    out.push(`núcleo: só REGISTRO do cliente ${s.nucleo2.cliente} (a zona na costura, ou a retirada da própria entrada; sem lógica nova): ${lista(s.nucleo2.registro, 6)}`);
   }
-  for (const n of s.telasNovas) out.push(`cliente novo nesta branch: ${n} (pasta de tela que a master não tem) — se for tela de todos, entra em TELAS_TRANSVERSAIS do sinais.cjs`);
+  for (const n of s.telasNovas) out.push(`! CLIENTE NOVO NO NÚCLEO: ${n} (pasta de tela que a master não tem) — cliente novo nasce em zona (ADR 0020, infra/zonas/CLIENTE-NOVO.md); se for tela de todos, entra em TELAS_TRANSVERSAIS do sinais.cjs`);
+  for (const t of s.travasZona || []) out.push(`! ZONA — ${t}`);
+  for (const m of s.molde || []) out.push(`! CÓPIA DO MOLDE editada à mão: ${m} — o robô do núcleo recopia e apaga a mudança; mude o molde em scripts/zona/ da plataforma`);
+  if (s.versaoNucleo) {
+    const v = s.versaoNucleo;
+    const salto = `${v.de ? v.de.slice(0, 8) : '?'} → ${v.para ? v.para.slice(0, 8) : '?'}`;
+    out.push(v.erro ? `! NÚCLEO DA ZONA ${salto}: ${v.erro}`
+      : v.porta.length ? `! NÚCLEO DA ZONA ${salto} traz porta fora de produção: ${lista(v.porta, 4)} — mergear a zona só depois da promoção`
+        : `núcleo da zona ${salto}: porta igual à de produção`);
+  }
+  for (const n of (s.liga || []).filter((v) => (s.variaveis || []).includes(v))) out.push(`! CHAVE QUE LIGA: ${n} vazia deixa a feature desligada — ADR 0023: a feature nova nasce ligada, e a chave só pode ser freio`);
   if (s.pasta.naoAvaliou) out.push('! PASTA DO CLIENTE: não avaliei — sem a árvore da master');
   for (const p of s.pasta.itens.slice(0, 8)) out.push(`! FORA DA PASTA DO CLIENTE (🟡 — mover antes do merge, regra em apps/web/CLAUDE.md): ${p}`);
   if (s.pasta.itens.length > 8) out.push(`! … e mais ${s.pasta.itens.length - 8} arquivo(s) fora da pasta do cliente`);
   for (const d of s.duplica.slice(0, 8)) out.push(`! DUPLICA o que a plataforma já tem: ${d.arq}: ${d.trecho} → usar ${d.usar}`);
   if (s.duplica.length > 8) out.push(`! … e mais ${s.duplica.length - 8} duplicação(ões)`);
-  for (const c of s.colisoes) out.push(`! COLISÃO: ${c}`);
+  for (const c of s.colisoes) out.push(DO_ROBO.test(c) ? c : `! COLISÃO: ${c}`);
   if (s.lote.length) out.push(`satélite com outros PRs abertos (${s.lote.map((n) => `#${n}`).join(', ')}): os que estiverem prontos entram juntos e só o deploy do último merge roda — cancele os anteriores (\`gh run cancel\`)`);
   for (const r of s.rotas) out.push(`${r.bloqueia ? '! ORDEM DE PUBLICAÇÃO' : 'rota da plataforma'}: ${r.rota} — ${r.estado}`);
   if (s.migs.length) out.push(`migrations: ${s.migs.map((p) => p.split('/').pop()).join(', ')}`);
@@ -1432,7 +1739,7 @@ function imprimir(s) {
   if (!out.some((l) => l.startsWith('!')) && !s.nucleo.length) out.push('nenhum sinal estrutural — mudança restrita a pasta de cliente');
   if (pr.local && out.some((l) => l.startsWith('!'))) {
     out.push('', 'Cada linha com "!" é um fato que vale para TODOS os clientes ou depende de outro PR. Antes de abrir o PR:',
-      '  • colisão/`when`: combine a ordem com quem está na frente; quem entra depois mergeia a base e gera a migration de novo',
+      '  • colisão/`when`: o robô de migration não resolve este caso — a linha diz o arquivo; quem entra depois traz a master, resolve e roda `npm run db:renumerar`',
       '  • ORDEM DE PUBLICAÇÃO: o satélite só mergeia depois de a rota estar em PRODUÇÃO (promovida), não só em master',
       '  • tabela nova com carga, papel/enum, tela ou rotina compartilhada: diga no corpo do PR quanto cresce, quem é afetado e como está protegido',
       '  • leitura completa (com medição em produção e texto para o PR): skill `pruma-pr-review`');
@@ -1527,5 +1834,5 @@ function remocaoDeRegistro(removidas, cliente, todos = clientes()) {
 }
 
 if (require.main === module) main();
-module.exports = { NAO_RODA_EM_PRODUCAO, impactoDoNucleo, comImpacto, zonasDoArquivo, conferencias, CONFERENCIAS, escritaNoCliente, codigoSemTeste, valvulasDeCamada, telemetriaDoFluxo, variaveisNovas, variaveisLidas, leiturasDeVariavel, contratoDeIngestao, tiposDoFromAI, vermelhoAnterior, ZONAS, diffSintetico, porArquivo, removidasPorArquivo, cronsNovosNoHost, novosPorArquivo, entradaDoCliente, remocaoDeRegistro, telasNovasDe, definirTelasDoPr, clientes, ARQUIVO_DE_TESTE,
+module.exports = { telasNovasSeAvaliou, fichasDeClientes, arquivosDaPorta, ehZona, ehPrDoRobo, moldeEditadoAMao, travasDaZona, versaoDoNucleo, doMotor, chavesQueLigam, duplicacoes, avisoDeMigration, nucleoTocado, colisoes, NAO_RODA_EM_PRODUCAO, impactoDoNucleo, comImpacto, zonasDoArquivo, conferencias, CONFERENCIAS, escritaNoCliente, codigoSemTeste, valvulasDeCamada, telemetriaDoFluxo, variaveisNovas, variaveisLidas, leiturasDeVariavel, contratoDeIngestao, tiposDoFromAI, vermelhoAnterior, ZONAS, diffSintetico, porArquivo, removidasPorArquivo, cronsNovosNoHost, novosPorArquivo, entradaDoCliente, remocaoDeRegistro, telasNovasDe, definirTelasDoPr, clientes, ARQUIVO_DE_TESTE,
   padraoPorParametro, valoresDoParametro, citaValor, estadoPorParametro, compareCompleto, rotasChamadas, rotasDe, verPr };

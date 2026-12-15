@@ -1,8 +1,8 @@
 # Núcleo protegido da plataforma — o que vale para TODOS os clientes.
 #
 # PR de UM cliente que altera qualquer caminho abaixo sai 🔴 "por desenho", mesmo com teste e
-# proteção: a lógica do cliente deveria morar na pasta dele (`(dashboard)/<cliente>/`,
-# `lib/<cliente>*`), não no núcleo com um `if cliente`. Decisão do dono em 07/10/2026, ao
+# proteção: a lógica do cliente mora na zona dele (`pruma-painel-<zona>`, ADR 0020), não no
+# núcleo com um `if cliente`. Decisão do dono em 07/10/2026, ao
 # revisar o #666 (perfis da Prime espalhados em convite, membros, layout e painel).
 #
 # Um padrão por linha, casado contra o caminho do arquivo (regex JavaScript). Linha com `#` é
@@ -25,6 +25,7 @@
 ^apps/web/src/lib/plataforma/org-context\.ts$
 ^apps/web/src/lib/plataforma/org-telas\.ts$
 ^apps/web/src/lib/plataforma/telas\.ts$
+^apps/web/src/lib/plataforma/menu/
 ^apps/web/src/lib/papeis
 ^apps/web/src/proxy\.ts$
 
@@ -32,3 +33,13 @@
 ^apps/web/src/app/api/billing/
 ^apps/web/src/app/\(admin\)/
 ^apps/web/src/app/api/admin/
+
+# Zonas por cliente (ADR 0020): a costura (o único lugar do núcleo que conhece as zonas), a porta que
+# as zonas chamam (`/api/zona/*`) e o ferramental que cria e vira cada zona. O registro da zona em
+# `zonas/manifestos-remotos.ts` (chave, endereço, lugar no menu) é o ponto de extensão: o sinais.cjs o
+# lê como registro. Tela de cliente nas listas antigas (`telas.ts`, `org-telas.ts`, `menu/`) deixou de
+# ser registro: a tela mora na zona e o menu vem do manifesto dela (atualização de 27/11/2026).
+^apps/web/src/zonas/
+^apps/web/src/lib/plataforma/zona/
+^apps/web/src/app/api/zona/
+^infra/zonas/[^/]+\.(sh|cjs)$

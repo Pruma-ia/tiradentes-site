@@ -239,7 +239,9 @@ function fileVersions(range, file) {
 }
 
 function readBlob(sha) {
-  return execFileSync("git", ["cat-file", "blob", sha], { maxBuffer: 64 * 1024 * 1024 })
+  // stderr calado: o submódulo da zona (gitlink) não é blob, o `cat-file` falha e o chamador
+  // já pula a versão; sem isto, todo PR que sobe o `nucleo/` imprimia um "fatal" falso.
+  return execFileSync("git", ["cat-file", "blob", sha], { maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] })
 }
 
 function loadAllowlist(repoRoot) {
