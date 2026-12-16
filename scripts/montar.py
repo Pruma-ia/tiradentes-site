@@ -25,7 +25,16 @@ SRC  = RAIZ / 'src'
 BASE = 'https://www.tiradentesmoto.com.br/'
 # <lastmod> das páginas fixas no sitemap. Mudou texto, menu ou rodapé delas? Atualize.
 # (Post usa a própria data, ou 'atualizado', do JSON.)
-PAGINAS_ATUALIZADAS = '2026-11-13'
+PAGINAS_ATUALIZADAS = '2026-12-16'
+
+# ─────────────────────────────────────────────────────────────────────────
+# Medição: o ID da métrica do Google Analytics 4 da LOJA (conta no Google da Tiradentes, criada
+# pelo Thales em 16/12/2026). É o ÚNICO lugar do ID. Vazio = nenhuma página leva a tag nem o
+# aviso de cookies. Por que mede sem pedir licença antes, e o que NÃO pode ser ligado sem mudar
+# isso (Google Signals, Google Ads, pixel): COMO-USAR.md, "Medição".
+GA_ID = 'G-3MFSBH556E'
+# A mesma chave que assets/js/medicao-logica.js grava quando a pessoa escolhe na faixa.
+CHAVE_ESCOLHA = 'tm-medicao'
 
 # ─────────────────────────────────────────────────────────────────────────
 # Menu: 4 itens, todos ÂNCORAS da home. A v2 voltou para página única porque
@@ -86,6 +95,14 @@ PAGINAS = {
    'h1': 'Guia de peças',
    'h1sub': 'Genuína, original ou alternativa, qual óleo usar e como comprar a peça certa de primeira.',
    'secoes': ['original-alternativa', 'oleo', 'como-comprar', 'cta'],
+   'schema': [],
+ },
+ 'privacidade.html': {
+   'titulo': 'Privacidade e cookies — Tiradentes Moto Peças',
+   'desc': 'O que o site da Tiradentes Moto Peças mede, para quê, por quanto tempo e como recusar.',
+   'h1': 'Privacidade e cookies',
+   'h1sub': 'O que este site mede, para quê, e como recusar.',
+   'secoes': ['privacidade'],
    'schema': [],
  },
 }
@@ -278,7 +295,7 @@ def catalogo_revisoes():
      GERADO por scripts/montar.py a partir de src/_revisoes.json — não editar no
      revisoes.html. Sem JS, todos os grupos aparecem um embaixo do outro e cada
      cartão de moto é âncora para o seu grupo; com JS vira escolha em dois passos. -->
-<section class="section section--muted" id="escolha">
+<section class="section section--muted" id="escolha" data-local="revisao">
   <div class="wrap">
     <div class="section-head">
       {RASTRO}
@@ -309,7 +326,7 @@ def catalogo_revisoes():
 
 <!-- Com JS esta seção some e a escolha acontece na janela (#rev-modal), que lê
      os dados daqui mesmo. Sem JS, é a tabela completa, grupo por grupo. -->
-<section class="section section--dark textura" id="revisoes">
+<section class="section section--dark textura" id="revisoes" data-local="revisao">
   <div class="wrap">
     <div class="section-head">
       {RASTRO}
@@ -322,7 +339,7 @@ def catalogo_revisoes():
   </div>
 </section>
 
-<dialog class="rev-modal" id="rev-modal" aria-labelledby="rev-modal-titulo">
+<dialog class="rev-modal" id="rev-modal" aria-labelledby="rev-modal-titulo" data-local="revisao">
   <div class="rev-modal__caixa">
     <header class="rev-modal__topo">
       <div>
@@ -513,7 +530,7 @@ def bloco(b):
         return (f'<figure class="post__citacao">\n  <blockquote><p>{b["html"]}</p></blockquote>\n'
                 f'  <figcaption><strong>{html.escape(b["autor"])}</strong>, {html.escape(b["papel"])}</figcaption>\n</figure>')
     if t == 'chamada':
-        return (f'<div class="post__chamada">\n  <p>{b["html"]}</p>\n'
+        return (f'<div class="post__chamada" data-local="blog">\n  <p>{b["html"]}</p>\n'
                 f'  <a class="btn btn--outline" data-wa data-wa-msg="{html.escape(b["wa_msg"])}" '
                 f'href="index.html#contato">{WA_ICONE} {html.escape(b["rotulo"])}</a>\n</div>')
     raise ValueError(f'bloco de tipo desconhecido no post: {t}')
@@ -828,6 +845,32 @@ def topo(h1, sub):
 OG_PADRAO = ('og-cover.jpg', 'Honda CB 300F dentro da oficina da Tiradentes Moto Peças, em Contagem/MG')
 
 
+def medicao():
+    """O <head> da medição. O trecho do meio é o do Google SEM alteração: o Search Console
+    verifica o site por ele (support.google.com/webmasters/answer/9008080). O que vem antes
+    respeita a recusa salva e desliga Signals e anúncio antes do 'config'."""
+    if not GA_ID:
+        return ''
+    return f"""<!-- Medição: Google Analytics 4 da loja (scripts/montar.py, GA_ID). -->
+<script>
+try {{ if (localStorage.getItem('{CHAVE_ESCOLHA}') === 'recusou') window['ga-disable-{GA_ID}'] = true; }} catch (e) {{}}
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('set', {{ allow_google_signals: false, allow_ad_personalization_signals: false }});
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+
+  gtag('config', '{GA_ID}');
+</script>
+<script src="assets/js/medicao-logica.js" defer></script>
+<script src="assets/js/medicao.js" defer data-id="{GA_ID}"></script>"""
+
+
 def escrever(arquivo, titulo, desc, corpo, schema_html, og=OG_PADRAO, tipo='website', cabeca_extra=''):
     pagina = ler('_layout.html')
     if cabeca_extra:
@@ -841,6 +884,7 @@ def escrever(arquivo, titulo, desc, corpo, schema_html, og=OG_PADRAO, tipo='webs
              .replace('{{OG_TYPE}}', tipo)
              .replace('{{OG_IMAGE}}', BASE + 'assets/img/' + og[0])
              .replace('{{OG_ALT}}', html.escape(og[1], quote=True))
+             .replace('{{MEDICAO}}', medicao())
              .replace('{{SCHEMA}}', schema_html)
              .replace('{{HEADER}}', cabecalho(arquivo))
              .replace('{{CORPO}}', corpo)

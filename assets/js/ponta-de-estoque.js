@@ -168,6 +168,7 @@
     if (comWhats) {
       var a = el('a', 'cat-btn cat-btn--escuro', 'Chamar a loja no WhatsApp');
       a.href = L.linkWhatsApp(CONFIG.whatsapp, 'Olá! Vim pelo catálogo de ponta de estoque e quero saber das peças.');
+      a.setAttribute('data-local', 'ponta_duvida');   // medição: assets/js/medicao.js
       a.target = '_blank';
       a.rel = 'noopener';
       caixa.appendChild(a);
