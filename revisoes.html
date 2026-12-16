@@ -3,6 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Medição: Google Analytics 4 da loja (scripts/montar.py, GA_ID). -->
+<script>
+try { if (localStorage.getItem('tm-medicao') === 'recusou') window['ga-disable-G-3MFSBH556E'] = true; } catch (e) {}
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3MFSBH556E"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-3MFSBH556E');
+</script>
+<script src="assets/js/medicao-logica.js" defer></script>
+<script src="assets/js/medicao.js" defer data-id="G-3MFSBH556E"></script>
 <title>Revisão de moto com preço por modelo — Tiradentes Moto Peças, Contagem/MG</title>
 <meta name="description" content="Revisão Preventiva, Intermediária e Premium Tiradentes, com o preço da mão de obra para cada moto: CG, Bros, Fazer, Twister, XRE, Lander, Ninja, MT-03, PCX e mais. Escolha no site e agende pelo WhatsApp.">
 <meta name="theme-color" content="#0B0B0C">
@@ -509,7 +527,7 @@
 <a class="skip-link" href="#main">Ir direto para o conteúdo</a>
 
 <!-- ══════════════════════════ HEADER ══════════════════════════ -->
-<header class="header" id="header">
+<header class="header" id="header" data-local="topo">
   <div class="wrap header__inner">
     <a class="brand" href="index.html" aria-label="Tiradentes Moto Peças — início">
       <img class="brand__mark" src="assets/img/logo-mark.png" alt="" width="52" height="42" aria-hidden="true">
@@ -540,7 +558,7 @@
   </div>
 </header>
 
-<nav class="mobile-nav" id="mobile-nav" aria-label="Navegação">
+<nav class="mobile-nav" id="mobile-nav" aria-label="Navegação" data-local="menu_celular">
   <a class="mobile-nav__link" href="index.html#servicos">Serviços</a>
   <a class="mobile-nav__link mobile-nav__link--destaque is-active" href="revisoes.html" aria-current="page">Revisões</a>
   <a class="mobile-nav__link" href="index.html#oficina">A oficina</a>
@@ -565,7 +583,7 @@
      GERADO por scripts/montar.py a partir de src/_revisoes.json — não editar no
      revisoes.html. Sem JS, todos os grupos aparecem um embaixo do outro e cada
      cartão de moto é âncora para o seu grupo; com JS vira escolha em dois passos. -->
-<section class="section section--muted" id="escolha">
+<section class="section section--muted" id="escolha" data-local="revisao">
   <div class="wrap">
     <div class="section-head">
       <span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -675,7 +693,7 @@
 
 <!-- Com JS esta seção some e a escolha acontece na janela (#rev-modal), que lê
      os dados daqui mesmo. Sem JS, é a tabela completa, grupo por grupo. -->
-<section class="section section--dark textura" id="revisoes">
+<section class="section section--dark textura" id="revisoes" data-local="revisao">
   <div class="wrap">
     <div class="section-head">
       <span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -1556,7 +1574,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
   </div>
 </section>
 
-<dialog class="rev-modal" id="rev-modal" aria-labelledby="rev-modal-titulo">
+<dialog class="rev-modal" id="rev-modal" aria-labelledby="rev-modal-titulo" data-local="revisao">
   <div class="rev-modal__caixa">
     <header class="rev-modal__topo">
       <div>
@@ -1638,7 +1656,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
 </section>
 
 <!-- ══════════════════════════ CTA FINAL ══════════════════════════ -->
-<section class="section section--tight cta-band">
+<section class="section section--tight cta-band" data-local="chamada">
   <div class="wrap">
     <h2>Sua moto está parada agora?</h2>
     <p>Manda o modelo e o que está acontecendo. A gente responde com preço e prazo.</p>
@@ -1652,7 +1670,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
 </main>
 
 <!-- ══════════════════════════ RODAPÉ ══════════════════════════ -->
-<footer class="footer">
+<footer class="footer" data-local="rodape">
   <div class="wrap">
     <div class="footer__grid">
       <div>
@@ -1701,12 +1719,13 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
 
     <div class="footer__bottom">
       <span>&copy; <span id="year">2026</span> Tiradentes Moto Peças. Todos os direitos reservados.</span>
+      <a href="privacidade.html" style="color:var(--c-ink-300);text-decoration:underline;">Privacidade e cookies</a>
       <span>Feito por <a href="https://pruma.io" target="_blank" rel="noopener" style="color:var(--c-ink-300);text-decoration:underline;">Pruma IA</a></span>
     </div>
   </div>
 </footer>
 
-<a class="wa-float" id="wa-float" data-wa href="index.html#contato" aria-label="Falar no WhatsApp">
+<a class="wa-float" id="wa-float" data-local="flutuante" data-wa href="index.html#contato" aria-label="Falar no WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.6s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 2.1-.8 2.4-1.7.3-.9.3-1.6.2-1.7-.1-.2-.3-.3-.6-.4Z"/><path d="M12 2A10 10 0 0 0 3.5 17.2L2 22l4.9-1.5A10 10 0 1 0 12 2Zm0 18.1c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .9.9-2.9-.2-.3A8.1 8.1 0 1 1 12 20.1Z"/></svg>
   <span>WhatsApp</span>
 </a>
