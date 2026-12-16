@@ -59,8 +59,9 @@
     var estavaDesligada = window['ga-disable-' + ID] === true;
     gravarEscolha(L.ACEITOU);
     window['ga-disable-' + ID] = false;
-    // Quem religa pela página de privacidade passa a contar já nesta visita.
-    if (estavaDesligada) enviar('config', ID);
+    // Quem religa pela página de privacidade passa a contar já nesta visita. Um 'config' repetido
+    // não manda nada (UAT de 16/12/2026); o page_view explícito manda.
+    if (estavaDesligada) enviar('event', 'page_view');
     depoisDaEscolha();
   }
 
