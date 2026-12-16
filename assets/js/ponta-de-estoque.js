@@ -300,9 +300,15 @@
   }
 
   function falhou() {
-    var r = resumo();
     var a = $('whats-reserva');
-    a.href = L.linkWhatsApp(CONFIG.whatsapp, L.textoDoPedido(r, contato(), estado.lista));
+    // O pedido leva nome, telefone e e-mail do lojista. Ele entra no link só na hora do clique:
+    // no href, a medição automática de cliques de saída do Google Analytics mandaria o endereço
+    // inteiro ao Google (revisão de segurança de 16/12/2026, SPEC-2026-12-16-site-analytics).
+    a.href = 'https://wa.me/' + CONFIG.whatsapp;
+    a.onclick = function (e) {
+      e.preventDefault();
+      window.open(L.linkWhatsApp(CONFIG.whatsapp, L.textoDoPedido(resumo(), contato(), estado.lista)), '_blank', 'noopener');
+    };
     a.hidden = false;
     $('falha').hidden = false;
     $('enviar').textContent = 'Tentar enviar de novo';
