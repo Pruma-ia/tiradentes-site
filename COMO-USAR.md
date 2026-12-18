@@ -89,3 +89,30 @@ python3 scripts/gerar-para-compartilhar.py qual-oleo-usar-na-moto
 
 Gera `tiradentes-revisao-<slug>.html`, com uma nota no fim (fora do site) listando o
 que o Thales precisa aprovar, tirada do campo `conferir` do JSON.
+
+## Medição (Google Analytics)
+
+O site conta visitas e cliques no Google Analytics 4 **da loja** (conta no Google da Tiradentes).
+
+| Quero | Onde |
+|---|---|
+| Trocar o ID da métrica (`G-…`) | `GA_ID`, no topo de `scripts/montar.py`, e rodar `montar.py` |
+| Tirar a medição do site inteiro | deixar `GA_ID = ''` e rodar `montar.py`; a página de privacidade continua no ar e precisa ser reescrita ou tirada de `PAGINAS` |
+| Marcar um lugar novo de clique | `data-local="<lugar>"` no elemento em `src/`, e o lugar na lista `LUGARES` de `assets/js/medicao-logica.js` |
+| Mudar o aviso de cookies | `assets/js/medicao.js` (texto) e o bloco "aviso de cookies" de `assets/css/style.css` |
+| Mudar a página de privacidade | `src/_secoes/privacidade.html` (o Thales aprova o texto) |
+
+Eventos que chegam no Analytics: `clique_whatsapp`, `clique_mapa` e `clique_instagram`, cada um
+com o parâmetro `local` (de que parte do site saiu o clique).
+
+⚠️ **O site mede sem pedir licença antes, e isso só vale enquanto a medição for só contagem.** O
+guia de cookies da ANPD (2022, p. 24 e 26) aceita o legítimo interesse para contar visitas de
+forma agregada, sem anúncio e sem perfil, com aviso e com como recusar. Por isso a tag sai com
+Google Signals e personalização de anúncio desligados. **Ligar Google Signals, Google Ads, pixel
+do Meta ou Tag Manager muda isso:** antes, o aviso tem de pedir o "aceito" e só medir depois dele.
+
+⚠️ **Nunca ponha dado da pessoa (nome, telefone, e-mail) no `href` de um link que sai do site.** A
+medição aprimorada do GA4 pode mandar o endereço inteiro do link ao Google. Na Ponta de estoque, o
+pedido entra no link do WhatsApp só no clique (`falhou()`, em `assets/js/ponta-de-estoque.js`).
+
+Testes: `node --test tests/*.test.mjs`.
