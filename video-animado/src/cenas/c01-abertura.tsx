@@ -1,25 +1,28 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { BRANCO, CHAO, PRETO, TITULO, VERMELHO } from "../marca";
-import { Moto, entre, useEntrada } from "../pecas";
+import { BRANCO, CHAO, VERMELHO } from "../marca";
+import { Camera, Legenda, Moto, Particulas, Raios, Som, entre, useEntrada } from "../pecas";
 
-export const Abertura = () => {
+export const Abertura = ({ d }: { d: number }) => {
   const f = useCurrentFrame();
-  const logo = useEntrada(0, 12);
-  const t1 = useEntrada(10);
-  const t2 = useEntrada(20);
-  const xMoto = entre(f, 18, 70, -800, 300);
+  const logo = useEntrada(2, 9);
+  const xMoto = entre(f, 14, 46, -900, 270);
+  const freou = f > 46;
   return (
     <AbsoluteFill style={{ background: BRANCO }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1500, bottom: 0, background: CHAO }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1590, height: 14, backgroundImage: `repeating-linear-gradient(90deg, ${BRANCO} 0 80px, transparent 80px 160px)`, transform: `translateX(${-f * 6}px)` }} />
-      <Img src={staticFile("logo-mark.png")} style={{ position: "absolute", left: 390, top: 210, width: 300, transform: `scale(${logo})` }} />
-      <div style={{ position: "absolute", left: 80, right: 80, top: 560, textAlign: "center", fontFamily: TITULO, fontWeight: 800, letterSpacing: "-0.03em" }}>
-        <div style={{ fontSize: 96, lineHeight: 1.05, color: PRETO, opacity: t1, transform: `translateY(${(1 - t1) * 30}px)` }}>Sua moto na<br />Tiradentes:</div>
-        <div style={{ fontSize: 118, lineHeight: 1.05, color: VERMELHO, marginTop: 14, opacity: t2, transform: `translateY(${(1 - t2) * 30}px)` }}>como funciona</div>
-      </div>
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <Moto x={xMoto} y={1395} escala={0.95} giro={xMoto * 0.9} />
-      </svg>
+      <Camera d={d} socos={[46]}>
+        <Raios cor={VERMELHO} opacidade={0.06} cy={420} />
+        <Particulas />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1500, bottom: 0, background: CHAO }} />
+        <div style={{ position: "absolute", left: -200, right: -200, top: 1600, height: 16, backgroundImage: `repeating-linear-gradient(90deg, ${BRANCO} 0 90px, transparent 90px 180px)`, transform: `translateX(${-(f < 46 ? f * 14 : 46 * 14) % 180}px)` }} />
+        <Img src={staticFile("logo-mark.png")} style={{ position: "absolute", left: 375, top: 170, width: 330, transform: `scale(${logo}) rotate(${(1 - logo) * -25}deg)` }} />
+        <Legenda texto="Sua moto na | Tiradentes: | *como* *funciona*" de={8} top={540} tamanho={100} alinhar="center" />
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <Moto x={xMoto} y={1395} escala={0.95} giro={xMoto * 0.9} velocidade={freou ? 0 : 1} fumaca={freou ? 0.6 : 0} />
+        </svg>
+      </Camera>
+      <Som som="pop" em={2} volume={-12} />
+      <Som som="whoosh" em={12} volume={-10} />
+      <Som som="impacto" em={45} volume={-16} />
     </AbsoluteFill>
   );
 };

@@ -19,7 +19,7 @@ export const Root = () => (
           return Math.ceil(s * FPS);
         }),
       );
-      const total = falas.reduce((t, f) => t + duracaoDaCena(f), 0) - TRANSICAO * (CENAS.length - 1);
+      const total = falas.reduce((t, f, i) => t + duracaoDaCena(f, i), 0) - TRANSICAO * (CENAS.length - 1);
       return { durationInFrames: total, props: { falas } };
     }}
   />

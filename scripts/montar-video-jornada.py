@@ -11,8 +11,10 @@ grava a versão leve do site:
   assets/video/jornada.mp4          720x1280, 30 qps, H.264 + AAC mono
   assets/img/jornada-poster.jpg     capa (primeira cena)
 
-A narração é voz de IA (openai/gpt-audio pelo OpenRouter, voz "shimmer" com
-sotaque mineiro), escolhida pelo Gabriel em 17/12/2026. Os arquivos de fala já
+A narração é voz de IA (openai/gpt-audio pelo OpenRouter, voz "shimmer", pedido de
+"vídeo de Instagram" com sotaque mineiro leve, acelerada 15%), escolhida pelo Gabriel
+em 17 e 18/12/2026. Efeitos e trilha são o kit sintetizado da Pruma (sem licença de
+terceiro). Os arquivos de fala já
 estão versionados; trocar uma fala é gerar o arquivo da cena de novo e montar.
 Mudou texto de cena? A versão aprovada pelo Thales é a referência
 (SPEC-2026-12-17-site-videos na plataforma).
