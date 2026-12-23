@@ -19,13 +19,14 @@ trocar o telefone significaria editar cinco arquivos e esquecer um.
 Rodar de novo é seguro: as páginas na raiz são sempre reescritas do zero.
 """
 import html, json, pathlib, re, sys
+from urllib.parse import quote
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SRC  = RAIZ / 'src'
 BASE = 'https://www.tiradentesmoto.com.br/'
 # <lastmod> das páginas fixas no sitemap. Mudou texto, menu ou rodapé delas? Atualize.
 # (Post usa a própria data, ou 'atualizado', do JSON.)
-PAGINAS_ATUALIZADAS = '2026-12-16'
+PAGINAS_ATUALIZADAS = '2026-12-23'
 
 # ─────────────────────────────────────────────────────────────────────────
 # Medição: o ID da métrica do Google Analytics 4 da LOJA (conta no Google da Tiradentes, criada
@@ -64,7 +65,7 @@ PAGINAS = {
    'titulo': 'Tiradentes Moto Peças — oficina de moto e loja de peças em Contagem/MG',
    'desc': 'Oficina de moto e loja de peças no mesmo balcão, no Bairro Industrial, em '
            'Contagem/MG. Preço e prazo antes de encostar na moto. WhatsApp (31) 98324-7256.',
-   'secoes': ['hero', 'fatos', 'faixa', 'chamada-revisoes', 'servicos', 'oficina', 'galeria', 'pecas',
+   'secoes': ['hero', 'fatos', 'faixa', 'chamada-revisoes', 'form-revisao', 'servicos', 'oficina', 'galeria', 'pecas',
               'porque', 'banda', 'blog-recentes', 'duvidas', 'contato', 'cta'],
    'schema': ['negocio', 'faq'],
  },
@@ -85,7 +86,7 @@ PAGINAS = {
    'h1': 'Revisão Tiradentes',
    'h1sub': 'Escolha a sua moto e veja o que entra em cada revisão, com o preço da mão de obra. '
             'Agendamento direto no WhatsApp.',
-   'secoes': ['catalogo-revisoes', 'revisao-como', 'cta'],
+   'secoes': ['form-revisao', 'catalogo-revisoes', 'revisao-como', 'cta'],
    'schema': ['negocio', 'revisoes'],
  },
  'pecas.html': {
@@ -402,6 +403,86 @@ def catalogo_revisoes():
     </footer>
   </div>
 </dialog>
+"""
+
+
+# O WhatsApp da loja no link que funciona sem JavaScript (o JS usa CONFIG em assets/js/main.js).
+WHATSAPP = '5531983247256'
+# Onde o formulário está: vira o `local` do evento formulario_revisao no GA4.
+LOCAL_DO_FORM = {'index.html': 'home', 'revisoes.html': 'revisoes'}
+
+
+def form_revisao():
+    """Formulário de revisão visível na home e no topo da página Revisões (pedido da loja, 23/12/2026).
+    Só monta a mensagem e abre o WhatsApp: nada é guardado. Sem preço de propósito — o preço está nos
+    cartões da página Revisões. Regras e texto da mensagem: assets/js/revisao-form-logica.js.
+    Spec: pruma-plataform, SPEC-2026-12-23-site-form-revisao.md"""
+    d = revisoes()
+    grupos = []
+    for g in d['grupos']:
+        opcoes = ''.join(f'<option value="{html.escape(m)}">{html.escape(m)}</option>' for m in g['modelos'])
+        grupos.append(f'          <optgroup label="{html.escape(g["titulo"])}">{opcoes}</optgroup>')
+    niveis = ''.join(f'<option value="{html.escape(n["curto"])}">{html.escape(n["curto"])}</option>'
+                     for n in d['niveis'])
+    sem_js = 'https://wa.me/' + WHATSAPP + '?text=' + quote(
+        'Olá! Vim pelo site da Tiradentes Moto Peças e gostaria de um orçamento.')
+
+    def campo(id_, rotulo, controle, extra=''):
+        return (f'      <div class="rform__campo rform__campo--{id_}">\n'
+                f'        <label for="rf-{id_}">{rotulo}</label>\n'
+                f'        {controle}\n{extra}'
+                f'        <p class="rform__erro" id="rf-{id_}-erro" role="alert" hidden></p>\n'
+                f'      </div>')
+
+    def entrada(id_, attrs):
+        return f'<input id="rf-{id_}" name="{id_}" {attrs} aria-describedby="rf-{id_}-erro">'
+
+    campos = '\n'.join([
+        campo('nome', 'Seu nome', entrada('nome', 'autocomplete="name" enterkeyhint="next"')),
+        campo('modelo', 'Modelo da moto',
+              '<select id="rf-modelo" name="modelo" aria-describedby="rf-modelo-erro rf-outro-erro">\n'
+              '          <option value="">Escolha o modelo</option>\n' + '\n'.join(grupos) +
+              '\n          <option value="outro">Outro modelo</option>\n        </select>',
+              '        <input id="rf-outro" name="outro" hidden placeholder="Qual é o modelo?" autocomplete="off"\n'
+              '               aria-label="Modelo da moto, se não estiver na lista" aria-describedby="rf-outro-erro">\n'
+              '        <p class="rform__erro" id="rf-outro-erro" role="alert" hidden></p>\n'),
+        campo('ano', 'Ano', entrada('ano', 'inputmode="numeric" maxlength="4" placeholder="Ex.: 2021" autocomplete="off"')),
+        campo('km', 'KM total', entrada('km', 'inputmode="numeric" maxlength="9" placeholder="Ex.: 32.000" autocomplete="off"')),
+        campo('revisao', 'Revisão <small>(opcional)</small>',
+              '<select id="rf-revisao" name="revisao" aria-describedby="rf-revisao-erro">'
+              f'<option value="">Não sei, quero orientação</option>{niveis}</select>'),
+        campo('dia', 'Dia para levar a moto', entrada('dia', 'type="date"')),
+    ])
+
+    return f"""<!-- ══════════════════════════ FORMULÁRIO DE REVISÃO ══════════════════════════
+     GERADO por scripts/montar.py (form_revisao). Com JS, o formulário aparece e o link some;
+     sem JS, fica só o link do WhatsApp. O comportamento está em assets/js/revisao-form.js. -->
+<section class="section rform-secao" id="agendar" data-local-form="{{{{FORM_LOCAL}}}}">
+  <div class="wrap rform-grid">
+    <div class="section-head">
+      {RASTRO}
+      <p class="passo" style="margin-top:1.25rem;">Agendar revisão</p>
+      <h2>Mande os dados da sua moto. <em>A loja confirma pelo WhatsApp.</em></h2>
+      <p class="lead">Preencha e toque em enviar: o WhatsApp abre com a mensagem pronta.
+        A loja confirma o dia e passa o orçamento.</p>
+    </div>
+    <form class="rform" id="form-revisao" novalidate hidden>
+      <div class="rform__campos">
+{campos}
+      </div>
+      <p class="rform__nota">Nada fica guardado no site: os dados vão só na mensagem do WhatsApp.</p>
+      <button type="submit" class="btn btn--primary btn--lg btn--block">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
+        Enviar pelo WhatsApp
+      </button>
+    </form>
+    <p class="rform-semjs" data-form-semjs data-local="revisao">
+      <a class="btn btn--primary btn--lg" href="{html.escape(sem_js)}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+    </p>
+  </div>
+</section>
+<script src="assets/js/revisao-form-logica.js" defer></script>
+<script src="assets/js/revisao-form.js" defer></script>
 """
 
 
@@ -748,7 +829,8 @@ PONTA = {
     'sub': 'A loja confirma a disponibilidade pelo WhatsApp.',
 }
 
-GERADAS = {'catalogo-revisoes': catalogo_revisoes, 'blog-recentes': blog_recentes}
+GERADAS = {'catalogo-revisoes': catalogo_revisoes, 'blog-recentes': blog_recentes,
+           'form-revisao': form_revisao}
 
 
 def secao(nome):
@@ -773,6 +855,7 @@ def montar():
     for arquivo, cfg in PAGINAS.items():
         corpo = '\n'.join(secao(s) for s in cfg['secoes'])
         corpo = corpo.replace('{{REV_NIVEIS}}', niveis_resumo())
+        corpo = corpo.replace('{{FORM_LOCAL}}', LOCAL_DO_FORM.get(arquivo, 'outro'))
         # Toda página precisa de exatamente um <h1>. Na home ele vive no hero;
         # nas internas, este cabeçalho é quem o carrega.
         if 'h1' in cfg:

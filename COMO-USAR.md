@@ -31,6 +31,7 @@ python3 scripts/montar.py
 | Endereço, horário, telefone nos dados de busca | `src/_schema-negocio.json` |
 | Perguntas frequentes | `src/_schema-faq.json` **e** `src/_secoes/duvidas.html` |
 | Preço ou item de revisão, modelo de moto | `src/_revisoes.json` (gera a página Revisões, a faixa da home, o schema e o `llms.txt`) |
+| Formulário de revisão (home e topo de Revisões) | campos e lista de motos: `form_revisao()` em `scripts/montar.py` (a lista sai de `src/_revisoes.json`); validação e texto da mensagem: `assets/js/revisao-form-logica.js`. A frase do começo ("Olá! Vim pelo site e quero agendar uma revisão.") é a que a Tina reconhece: mudar aqui pede mudar lá |
 | Post do blog (novo ou existente) | `src/_blog/<slug>.json`, um arquivo por post (gera `blog/<slug>/`, o índice, a faixa da home, o schema, o sitemap e o `llms.txt`). Diagramas em `src/_blog/_diagramas/`. Voz da marca: `.agents/product-marketing.md` |
 | WhatsApp e horário do selo "aberto agora" | `CONFIG`, no topo de `assets/js/main.js` |
 | Cores e tipografia | bloco `:root` em `assets/css/style.css` |
@@ -103,7 +104,9 @@ O site conta visitas e cliques no Google Analytics 4 **da loja** (conta no Googl
 | Mudar a página de privacidade | `src/_secoes/privacidade.html` (o Thales aprova o texto) |
 
 Eventos que chegam no Analytics: `clique_whatsapp`, `clique_mapa` e `clique_instagram`, cada um
-com o parâmetro `local` (de que parte do site saiu o clique).
+com o parâmetro `local` (de que parte do site saiu o clique), e `formulario_revisao`, quando o
+formulário de revisão abre o WhatsApp (`local` = `home` ou `revisoes`). Nome, moto, ano e km nunca
+vão ao Google: ficam só na mensagem do WhatsApp.
 
 ⚠️ **O site mede sem pedir licença antes, e isso só vale enquanto a medição for só contagem.** O
 guia de cookies da ANPD (2022, p. 24 e 26) aceita o legítimo interesse para contar visitas de
