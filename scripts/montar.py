@@ -438,12 +438,12 @@ def form_revisao():
         return f'<input id="rf-{id_}" name="{id_}" {attrs} aria-describedby="rf-{id_}-erro">'
 
     campos = '\n'.join([
-        campo('nome', 'Seu nome', entrada('nome', 'autocomplete="name" enterkeyhint="next"')),
+        campo('nome', 'Seu nome', entrada('nome', 'autocomplete="name" maxlength="60" enterkeyhint="next"')),
         campo('modelo', 'Modelo da moto',
               '<select id="rf-modelo" name="modelo" aria-describedby="rf-modelo-erro rf-outro-erro">\n'
               '          <option value="">Escolha o modelo</option>\n' + '\n'.join(grupos) +
               '\n          <option value="outro">Outro modelo</option>\n        </select>',
-              '        <input id="rf-outro" name="outro" hidden placeholder="Qual é o modelo?" autocomplete="off"\n'
+              '        <input id="rf-outro" name="outro" hidden maxlength="60" placeholder="Qual é o modelo?" autocomplete="off"\n'
               '               aria-label="Modelo da moto, se não estiver na lista" aria-describedby="rf-outro-erro">\n'
               '        <p class="rform__erro" id="rf-outro-erro" role="alert" hidden></p>\n'),
         campo('ano', 'Ano', entrada('ano', 'inputmode="numeric" maxlength="4" placeholder="Ex.: 2021" autocomplete="off"')),

@@ -595,7 +595,7 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
       <div class="rform__campos">
       <div class="rform__campo rform__campo--nome">
         <label for="rf-nome">Seu nome</label>
-        <input id="rf-nome" name="nome" autocomplete="name" enterkeyhint="next" aria-describedby="rf-nome-erro">
+        <input id="rf-nome" name="nome" autocomplete="name" maxlength="60" enterkeyhint="next" aria-describedby="rf-nome-erro">
         <p class="rform__erro" id="rf-nome-erro" role="alert" hidden></p>
       </div>
       <div class="rform__campo rform__campo--modelo">
@@ -614,7 +614,7 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
           <optgroup label="Scooters"><option value="PCX 150">PCX 150</option><option value="PCX 160">PCX 160</option><option value="NMAX">NMAX</option><option value="Elite">Elite</option><option value="Neo 125">Neo 125</option><option value="AN Burgman">AN Burgman</option><option value="XMAX">XMAX</option><option value="Lead">Lead</option></optgroup>
           <option value="outro">Outro modelo</option>
         </select>
-        <input id="rf-outro" name="outro" hidden placeholder="Qual é o modelo?" autocomplete="off"
+        <input id="rf-outro" name="outro" hidden maxlength="60" placeholder="Qual é o modelo?" autocomplete="off"
                aria-label="Modelo da moto, se não estiver na lista" aria-describedby="rf-outro-erro">
         <p class="rform__erro" id="rf-outro-erro" role="alert" hidden></p>
         <p class="rform__erro" id="rf-modelo-erro" role="alert" hidden></p>
