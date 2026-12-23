@@ -146,3 +146,10 @@ test('recusa apaga os dois cookies do GA4 em todo domínio do site', () => {
   assert.deepEqual(L.dominiosDoCookie('www.tiradentesmoto.com.br'),
     ['.www.tiradentesmoto.com.br', '.tiradentesmoto.com.br', '.com.br']);
 });
+
+// Prova P8 do SPEC-2026-12-23-site-form-revisao: o envio do formulário é um evento só, com o lugar.
+test('envio do formulário de revisão vira formulario_revisao', () => {
+  assert.deepEqual(L.eventoDoFormulario('home'), { nome: 'formulario_revisao', parametros: { local: 'home' } });
+  assert.deepEqual(L.eventoDoFormulario('revisoes'), { nome: 'formulario_revisao', parametros: { local: 'revisoes' } });
+  assert.deepEqual(L.eventoDoFormulario('qualquer'), { nome: 'formulario_revisao', parametros: { local: 'outro' } });
+});
