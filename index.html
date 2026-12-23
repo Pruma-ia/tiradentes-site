@@ -421,6 +421,81 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
   </div>
 </section>
 
+<!-- ══════════════════════════ FORMULÁRIO DE REVISÃO ══════════════════════════
+     GERADO por scripts/montar.py (form_revisao). Com JS, o formulário aparece e o link some;
+     sem JS, fica só o link do WhatsApp. O comportamento está em assets/js/revisao-form.js. -->
+<section class="section rform-secao" id="agendar" data-local-form="home">
+  <div class="wrap rform-grid">
+    <div class="section-head">
+      <span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span>
+      <p class="passo" style="margin-top:1.25rem;">Agendar revisão</p>
+      <h2>Mande os dados da sua moto. <em>A loja confirma pelo WhatsApp.</em></h2>
+      <p class="lead">Preencha e toque em enviar: o WhatsApp abre com a mensagem pronta.
+        A loja confirma o dia e passa o orçamento.</p>
+    </div>
+    <form class="rform" id="form-revisao" novalidate hidden>
+      <div class="rform__campos">
+      <div class="rform__campo rform__campo--nome">
+        <label for="rf-nome">Seu nome</label>
+        <input id="rf-nome" name="nome" autocomplete="name" enterkeyhint="next" aria-describedby="rf-nome-erro">
+        <p class="rform__erro" id="rf-nome-erro" role="alert" hidden></p>
+      </div>
+      <div class="rform__campo rform__campo--modelo">
+        <label for="rf-modelo">Modelo da moto</label>
+        <select id="rf-modelo" name="modelo" aria-describedby="rf-modelo-erro rf-outro-erro">
+          <option value="">Escolha o modelo</option>
+          <optgroup label="CG, YBR e Bros carburadas"><option value="CG 125">CG 125</option><option value="CG 150 (carburada)">CG 150 (carburada)</option><option value="YBR 125 (carburada)">YBR 125 (carburada)</option><option value="YBR 150 (carburada)">YBR 150 (carburada)</option><option value="NXR 150 Bros (carburada)">NXR 150 Bros (carburada)</option></optgroup>
+          <optgroup label="CG 160, Fazer 150, Factor e trail a tambor"><option value="CG 160">CG 160</option><option value="Fazer 150">Fazer 150</option><option value="Factor 150">Factor 150</option><option value="Bros 150 (freio a tambor)">Bros 150 (freio a tambor)</option><option value="Crosser (freio a tambor)">Crosser (freio a tambor)</option></optgroup>
+          <optgroup label="Bros 160, Crosser ABS e XRE 190"><option value="Bros 160 ESDD">Bros 160 ESDD</option><option value="Crosser ABS">Crosser ABS</option><option value="XRE 190">XRE 190</option><option value="SHI 175i">SHI 175i</option><option value="NH 190i">NH 190i</option></optgroup>
+          <optgroup label="Fazer 250, Twister 250 e CB 300R"><option value="Fazer 250">Fazer 250</option><option value="CBX 250 Twister">CBX 250 Twister</option><option value="CB 300R">CB 300R</option></optgroup>
+          <optgroup label="FZ15, FZ25 e Twister 250F / 300F"><option value="FZ15">FZ15</option><option value="FZ25">FZ25</option><option value="CB 250F Twister">CB 250F Twister</option><option value="CB 300F Twister">CB 300F Twister</option></optgroup>
+          <optgroup label="XRE 300, Lander, Ténéré e Sahara"><option value="XRE 300">XRE 300</option><option value="Lander">Lander</option><option value="Ténéré">Ténéré</option><option value="Sahara">Sahara</option><option value="Falcon">Falcon</option></optgroup>
+          <optgroup label="MT-03, Z300 a Z500, Next e G 310"><option value="MT-03">MT-03</option><option value="Z300">Z300</option><option value="Z400">Z400</option><option value="Z500">Z500</option><option value="Next 250">Next 250</option><option value="Next 300">Next 300</option><option value="CB 500F">CB 500F</option><option value="Versys-X 300">Versys-X 300</option><option value="BMW G 310">BMW G 310</option></optgroup>
+          <optgroup label="Ninja, R3, R15 e CB 250R"><option value="Ninja 250R">Ninja 250R</option><option value="Ninja 300">Ninja 300</option><option value="Ninja 400">Ninja 400</option><option value="Ninja 500">Ninja 500</option><option value="R3">R3</option><option value="R15">R15</option><option value="CB 250R">CB 250R</option></optgroup>
+          <optgroup label="CB 500X, Hornet, MT-07 e as 600–700"><option value="CB 500X">CB 500X</option><option value="Hornet">Hornet</option><option value="MT-07">MT-07</option><option value="XJ6">XJ6</option><option value="FZ6">FZ6</option><option value="Z650">Z650</option><option value="CB 650F">CB 650F</option><option value="XT 660">XT 660</option><option value="Ténéré 660">Ténéré 660</option><option value="XL 700">XL 700</option></optgroup>
+          <optgroup label="Scooters"><option value="PCX 150">PCX 150</option><option value="PCX 160">PCX 160</option><option value="NMAX">NMAX</option><option value="Elite">Elite</option><option value="Neo 125">Neo 125</option><option value="AN Burgman">AN Burgman</option><option value="XMAX">XMAX</option><option value="Lead">Lead</option></optgroup>
+          <option value="outro">Outro modelo</option>
+        </select>
+        <input id="rf-outro" name="outro" hidden placeholder="Qual é o modelo?" autocomplete="off"
+               aria-label="Modelo da moto, se não estiver na lista" aria-describedby="rf-outro-erro">
+        <p class="rform__erro" id="rf-outro-erro" role="alert" hidden></p>
+        <p class="rform__erro" id="rf-modelo-erro" role="alert" hidden></p>
+      </div>
+      <div class="rform__campo rform__campo--ano">
+        <label for="rf-ano">Ano</label>
+        <input id="rf-ano" name="ano" inputmode="numeric" maxlength="4" placeholder="Ex.: 2021" autocomplete="off" aria-describedby="rf-ano-erro">
+        <p class="rform__erro" id="rf-ano-erro" role="alert" hidden></p>
+      </div>
+      <div class="rform__campo rform__campo--km">
+        <label for="rf-km">KM total</label>
+        <input id="rf-km" name="km" inputmode="numeric" maxlength="9" placeholder="Ex.: 32.000" autocomplete="off" aria-describedby="rf-km-erro">
+        <p class="rform__erro" id="rf-km-erro" role="alert" hidden></p>
+      </div>
+      <div class="rform__campo rform__campo--revisao">
+        <label for="rf-revisao">Revisão <small>(opcional)</small></label>
+        <select id="rf-revisao" name="revisao" aria-describedby="rf-revisao-erro"><option value="">Não sei, quero orientação</option><option value="Preventiva">Preventiva</option><option value="Intermediária">Intermediária</option><option value="Premium Tiradentes">Premium Tiradentes</option></select>
+        <p class="rform__erro" id="rf-revisao-erro" role="alert" hidden></p>
+      </div>
+      <div class="rform__campo rform__campo--dia">
+        <label for="rf-dia">Dia para levar a moto</label>
+        <input id="rf-dia" name="dia" type="date" aria-describedby="rf-dia-erro">
+        <p class="rform__erro" id="rf-dia-erro" role="alert" hidden></p>
+      </div>
+      </div>
+      <p class="rform__nota">Nada fica guardado no site: os dados vão só na mensagem do WhatsApp.</p>
+      <button type="submit" class="btn btn--primary btn--lg btn--block">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
+        Enviar pelo WhatsApp
+      </button>
+    </form>
+    <p class="rform-semjs" data-form-semjs data-local="revisao">
+      <a class="btn btn--primary btn--lg" href="https://wa.me/5531983247256?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Tiradentes%20Moto%20Pe%C3%A7as%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+    </p>
+  </div>
+</section>
+<script src="assets/js/revisao-form-logica.js" defer></script>
+<script src="assets/js/revisao-form.js" defer></script>
+
 <!-- ══════════════════════════ SERVIÇOS ══════════════════════════ -->
 <section class="section" id="servicos">
   <div class="wrap">
