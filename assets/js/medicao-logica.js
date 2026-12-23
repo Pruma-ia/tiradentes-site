@@ -40,6 +40,15 @@
     return { nome: nome, parametros: { local: lugar(valorDoLugar) } };
   }
 
+  /* O envio do formulário de revisão (home ou página Revisões). Só o lugar: nome, moto, ano e km
+     ficam na mensagem do WhatsApp e nunca vão ao Google. O botão não é link, então o mesmo toque
+     não vira também clique_whatsapp. Spec: SPEC-2026-12-23-site-form-revisao. */
+  var LOCAIS_DO_FORMULARIO = ['home', 'revisoes'];
+  function eventoDoFormulario(local) {
+    return { nome: 'formulario_revisao',
+             parametros: { local: LOCAIS_DO_FORMULARIO.indexOf(local) === -1 ? 'outro' : local } };
+  }
+
   /* Nomes dos cookies do GA4 para apagar quando a pessoa recusa. */
   function cookiesDoAnalytics(idMetrica) {
     return ['_ga', '_ga_' + String(idMetrica || '').replace(/^G-/, '')];
@@ -61,6 +70,7 @@
     eventoDoLink: eventoDoLink,
     lugar: lugar,
     eventoDoClique: eventoDoClique,
+    eventoDoFormulario: eventoDoFormulario,
     cookiesDoAnalytics: cookiesDoAnalytics,
     dominiosDoCookie: dominiosDoCookie
   };
