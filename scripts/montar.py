@@ -274,7 +274,7 @@ def catalogo_revisoes():
             f'          <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>{html.escape(g["titulo"])}</span></h3>\n'
             f'          <p class="rev-grupo__modelos">{" · ".join(html.escape(m) for m in g["modelos"])}</p>\n'
             f'        </div>\n'
-            f'        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>\n'
+            f'        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>\n'
             f'      </div>\n'
             f'      <div class="rev-planos">\n' + '\n'.join(planos) + '\n      </div>\n'
             f'    </div>')
@@ -282,9 +282,10 @@ def catalogo_revisoes():
     nao_achou = 'Olá! Vim pelo site e quero agendar uma revisão. Minha moto é: '
     return f"""<!-- ══════════════════════════ CATÁLOGO DE REVISÕES ══════════════════════════
      GERADO por scripts/montar.py a partir de src/_revisoes.json — não editar no
-     revisoes.html. Sem JS, todos os grupos aparecem um embaixo do outro; com JS
-     a escolha é pela busca do modelo, que abre a janela das revisões. -->
-<section class="section section--muted" id="escolha" data-local="revisao">
+     revisoes.html. Sem JS, esta seção fica escondida (a busca precisa de JS) e
+     todos os grupos aparecem um embaixo do outro em #revisoes; com JS a escolha
+     é pela busca do modelo, que abre a janela das revisões. -->
+<section class="section section--muted" id="escolha" data-local="revisao" hidden>
   <div class="wrap">
     <div class="section-head">
       {RASTRO}

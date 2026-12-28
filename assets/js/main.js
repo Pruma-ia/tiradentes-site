@@ -416,6 +416,7 @@
     }
 
     $('#revisoes').hidden = true;
+    $('#escolha').hidden = false;
     busca.hidden = false;
     campo.addEventListener('input', sugerir);
     campo.addEventListener('keydown', function (e) {

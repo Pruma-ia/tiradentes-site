@@ -679,9 +679,10 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
 
 <!-- ══════════════════════════ CATÁLOGO DE REVISÕES ══════════════════════════
      GERADO por scripts/montar.py a partir de src/_revisoes.json — não editar no
-     revisoes.html. Sem JS, todos os grupos aparecem um embaixo do outro; com JS
-     a escolha é pela busca do modelo, que abre a janela das revisões. -->
-<section class="section section--muted" id="escolha" data-local="revisao">
+     revisoes.html. Sem JS, esta seção fica escondida (a busca precisa de JS) e
+     todos os grupos aparecem um embaixo do outro em #revisoes; com JS a escolha
+     é pela busca do modelo, que abre a janela das revisões. -->
+<section class="section section--muted" id="escolha" data-local="revisao" hidden>
   <div class="wrap">
     <div class="section-head">
       <span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -736,7 +737,7 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>CG, YBR e Bros carburadas</span></h3>
           <p class="rev-grupo__modelos">CG 125 · CG 150 (carburada) · YBR 125 (carburada) · YBR 150 (carburada) · NXR 150 Bros (carburada)</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 110,00">
@@ -825,7 +826,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>CG 160, Fazer 150, Factor e trail a tambor</span></h3>
           <p class="rev-grupo__modelos">CG 160 · Fazer 150 · Factor 150 · Bros 150 (freio a tambor) · Crosser (freio a tambor)</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 180,00">
@@ -915,7 +916,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Bros 160, Crosser ABS e XRE 190</span></h3>
           <p class="rev-grupo__modelos">Bros 160 ESDD · Crosser ABS · XRE 190 · SHI 175i · NH 190i</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 180,00">
@@ -1000,7 +1001,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Fazer 250, Twister 250 e CB 300R</span></h3>
           <p class="rev-grupo__modelos">Fazer 250 · CBX 250 Twister · CB 300R</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 220,00">
@@ -1087,7 +1088,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>FZ15, FZ25 e Twister 250F / 300F</span></h3>
           <p class="rev-grupo__modelos">FZ15 · FZ25 · CB 250F Twister · CB 300F Twister</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 255,00">
@@ -1173,7 +1174,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>XRE 300, Lander, Ténéré e Sahara</span></h3>
           <p class="rev-grupo__modelos">XRE 300 · Lander · Ténéré · Sahara · Falcon</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 260,00">
@@ -1260,7 +1261,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>MT-03, Z300 a Z500, Next e G 310</span></h3>
           <p class="rev-grupo__modelos">MT-03 · Z300 · Z400 · Z500 · Next 250 · Next 300 · CB 500F · Versys-X 300 · BMW G 310</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 290,00">
@@ -1346,7 +1347,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Ninja, R3, R15 e CB 250R</span></h3>
           <p class="rev-grupo__modelos">Ninja 250R · Ninja 300 · Ninja 400 · Ninja 500 · R3 · R15 · CB 250R</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 350,00">
@@ -1432,7 +1433,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>CB 500X, Hornet, MT-07 e as 600–700</span></h3>
           <p class="rev-grupo__modelos">CB 500X · Hornet · MT-07 · XJ6 · FZ6 · Z650 · CB 650F · XT 660 · Ténéré 660 · XL 700</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 270,00">
@@ -1518,7 +1519,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Scooters</span></h3>
           <p class="rev-grupo__modelos">PCX 150 · PCX 160 · NMAX · Elite · Neo 125 · AN Burgman · XMAX · Lead</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 280,00">

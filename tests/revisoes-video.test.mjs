@@ -34,7 +34,9 @@ test('vídeo da jornada fica entre o formulário e a escolha da moto', () => {
   const form = HTML.indexOf('id="form-revisao"');
   const video = HTML.indexOf('src="assets/video/jornada.mp4"');
   const escolha = HTML.indexOf('id="escolha"');
+  assert.ok(form > 0, 'página Revisões sem o formulário');
   assert.ok(video > 0, 'página Revisões sem o vídeo da jornada');
+  assert.ok(escolha > 0, 'página Revisões sem "Qual é a sua moto?"');
   assert.ok(form < video && video < escolha, 'ordem esperada: formulário, vídeo, "Qual é a sua moto?"');
 });
 
@@ -56,6 +58,7 @@ test('"Qual é a sua moto?" sem cartão de moto e sem "a partir de"', () => {
   assert.doesNotMatch(escolha, /R\$/);
   assert.doesNotMatch(escolha, /<img/, 'a seção ainda mostra foto de moto');
   assert.match(escolha, /<ul class="moto-grupos" hidden>/, 'a lista de modelos para a busca precisa ficar escondida');
+  assert.match(HTML, /id="escolha" data-local="revisao" hidden>/, 'sem JS a busca não funciona: a seção nasce escondida');
 });
 
 test('a busca continua com todos os modelos e a janela com as 3 revisões de cada grupo', () => {
