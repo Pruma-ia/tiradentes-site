@@ -86,7 +86,7 @@ PAGINAS = {
    'h1': 'Revisão Tiradentes',
    'h1sub': 'Escolha a sua moto e veja o que entra em cada revisão, com o preço da mão de obra. '
             'Agendamento direto no WhatsApp.',
-   'secoes': ['form-revisao', 'catalogo-revisoes', 'revisao-como', 'cta'],
+   'secoes': ['form-revisao', 'video-jornada', 'catalogo-revisoes', 'revisao-como', 'cta'],
    'schema': ['negocio', 'revisoes'],
  },
  'pecas.html': {
@@ -230,26 +230,14 @@ def catalogo_revisoes():
     niveis = d['niveis']
 
     # ── passo 1: escolher a moto ──
-    cards = []
+    # Sem grade de cartões nem "a partir de" (Gabriel, 28/12/2026): a escolha é pela
+    # busca. Esta lista escondida só guarda os modelos de cada grupo para o JS.
+    grupos = []
     for g in d['grupos']:
-        minimo = g['preventiva']['preco']
-        if g.get('foto'):
-            foto = (f'<span class="moto-grupo__foto"><img src="assets/img/{g["foto"]}" alt="{html.escape(g["foto_alt"])}" '
-                    f'loading="lazy" width="400" height="300"></span>')
-        else:
-            # sem foto real do modelo ainda: arte da marca no lugar, nunca foto de outra moto
-            foto = (f'<span class="moto-grupo__foto moto-grupo__foto--arte" aria-hidden="true">{RASTRO}'
-                    f'<b>{html.escape(g["modelos"][0])}</b></span>')
-        cards.append(
-            f'      <a class="moto-grupo" href="#grupo-{g["id"]}" data-grupo="{g["id"]}" '
-            f'data-modelos="{html.escape("|".join(g["modelos"]))}">\n'
-            f'        {foto}\n'
-            f'        <span class="moto-grupo__txt">\n'
-            f'          <strong class="moto-grupo__titulo">{html.escape(g["titulo"])}</strong>\n'
-            f'          <span class="moto-grupo__modelos">{" · ".join(html.escape(m) for m in g["modelos"])}</span>\n'
-            f'          <span class="moto-grupo__preco">a partir de <b>{reais(minimo, False)}</b></span>\n'
-            f'        </span>\n'
-            f'      </a>')
+        grupos.append(
+            f'      <li class="moto-grupo" data-grupo="{g["id"]}" '
+            f'data-modelos="{html.escape("|".join(g["modelos"]))}">'
+            f'<span class="moto-grupo__titulo">{html.escape(g["titulo"])}</span></li>')
 
     # ── passo 2: as três revisões de cada grupo ──
     paineis = []
@@ -286,7 +274,7 @@ def catalogo_revisoes():
             f'          <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>{html.escape(g["titulo"])}</span></h3>\n'
             f'          <p class="rev-grupo__modelos">{" · ".join(html.escape(m) for m in g["modelos"])}</p>\n'
             f'        </div>\n'
-            f'        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>\n'
+            f'        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>\n'
             f'      </div>\n'
             f'      <div class="rev-planos">\n' + '\n'.join(planos) + '\n      </div>\n'
             f'    </div>')
@@ -294,15 +282,16 @@ def catalogo_revisoes():
     nao_achou = 'Olá! Vim pelo site e quero agendar uma revisão. Minha moto é: '
     return f"""<!-- ══════════════════════════ CATÁLOGO DE REVISÕES ══════════════════════════
      GERADO por scripts/montar.py a partir de src/_revisoes.json — não editar no
-     revisoes.html. Sem JS, todos os grupos aparecem um embaixo do outro e cada
-     cartão de moto é âncora para o seu grupo; com JS vira escolha em dois passos. -->
-<section class="section section--muted" id="escolha" data-local="revisao">
+     revisoes.html. Sem JS, esta seção fica escondida (a busca precisa de JS) e
+     todos os grupos aparecem um embaixo do outro em #revisoes; com JS a escolha
+     é pela busca do modelo, que abre a janela das revisões. -->
+<section class="section section--muted" id="escolha" data-local="revisao" hidden>
   <div class="wrap">
     <div class="section-head">
       {RASTRO}
       <p class="passo" style="margin-top:1.25rem;">Revisão por modelo</p>
       <h2>Qual é a sua moto?</h2>
-      <p class="lead">Digite o modelo ou toque no grupo dela: abre a revisão da sua moto, com o preço,
+      <p class="lead">Digite o modelo: abre a revisão da sua moto, com o preço,
         o que entra em cada nível e a data para agendar.</p>
     </div>
 
@@ -315,9 +304,9 @@ def catalogo_revisoes():
       <div class="moto-busca__resultados" id="busca-resultados" aria-live="polite"></div>
     </div>
 
-    <div class="moto-grupos">
-{chr(10).join(cards)}
-    </div>
+    <ul class="moto-grupos" hidden>
+{chr(10).join(grupos)}
+    </ul>
 
     <p class="nota">Não achou a sua moto na lista?
       <a class="link-inline" data-wa data-wa-msg="{html.escape(nao_achou)}" href="index.html#contato">Manda o modelo no WhatsApp</a>

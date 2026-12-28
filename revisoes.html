@@ -654,17 +654,41 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
 <script src="assets/js/revisao-form-logica.js" defer></script>
 <script src="assets/js/revisao-form.js" defer></script>
 
+<!-- ══════════════════════════ VÍDEO: A JORNADA DA MOTO ══════════════════════════
+     Vídeo animado (scripts/montar-video-jornada.py). Tem narração, então abre
+     parado, com capa, e só toca no play: nada de som sozinho (SPEC-2026-12-17-site-videos,
+     critério 8). preload="none": os 3,5 MB só descem se o visitante apertar play. -->
+<section class="section section--dark textura" id="video-jornada" data-local="revisao">
+  <div class="wrap">
+    <div class="dupla video-jornada">
+      <div>
+        <span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span>
+        <p class="passo" style="margin-top:1.25rem;">Como funciona</p>
+        <h2>O que acontece com a sua moto na oficina</h2>
+        <p class="lead">Do agendamento ao aviso de moto pronta, em menos de um minuto:
+          a vistoria com fotos, o orçamento que você aprova antes do serviço e o prazo combinado.</p>
+      </div>
+      <div class="video-jornada__quadro moldura">
+        <video src="assets/video/jornada.mp4" poster="assets/img/jornada-poster.jpg"
+               controls playsinline preload="none" width="720" height="1280"
+               aria-label="Vídeo animado: como a moto é tratada na Tiradentes, do agendamento à entrega"></video>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════════════════════ CATÁLOGO DE REVISÕES ══════════════════════════
      GERADO por scripts/montar.py a partir de src/_revisoes.json — não editar no
-     revisoes.html. Sem JS, todos os grupos aparecem um embaixo do outro e cada
-     cartão de moto é âncora para o seu grupo; com JS vira escolha em dois passos. -->
-<section class="section section--muted" id="escolha" data-local="revisao">
+     revisoes.html. Sem JS, esta seção fica escondida (a busca precisa de JS) e
+     todos os grupos aparecem um embaixo do outro em #revisoes; com JS a escolha
+     é pela busca do modelo, que abre a janela das revisões. -->
+<section class="section section--muted" id="escolha" data-local="revisao" hidden>
   <div class="wrap">
     <div class="section-head">
       <span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span>
       <p class="passo" style="margin-top:1.25rem;">Revisão por modelo</p>
       <h2>Qual é a sua moto?</h2>
-      <p class="lead">Digite o modelo ou toque no grupo dela: abre a revisão da sua moto, com o preço,
+      <p class="lead">Digite o modelo: abre a revisão da sua moto, com o preço,
         o que entra em cada nível e a data para agendar.</p>
     </div>
 
@@ -677,88 +701,18 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
       <div class="moto-busca__resultados" id="busca-resultados" aria-live="polite"></div>
     </div>
 
-    <div class="moto-grupos">
-      <a class="moto-grupo" href="#grupo-cg-carburada" data-grupo="cg-carburada" data-modelos="CG 125|CG 150 (carburada)|YBR 125 (carburada)|YBR 150 (carburada)|NXR 150 Bros (carburada)">
-        <span class="moto-grupo__foto"><img src="assets/img/cg-pronta-poster.jpg" alt="Honda CG pronta na oficina da Tiradentes" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">CG, YBR e Bros carburadas</strong>
-          <span class="moto-grupo__modelos">CG 125 · CG 150 (carburada) · YBR 125 (carburada) · YBR 150 (carburada) · NXR 150 Bros (carburada)</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 110</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-cg-160" data-grupo="cg-160" data-modelos="CG 160|Fazer 150|Factor 150|Bros 150 (freio a tambor)|Crosser (freio a tambor)">
-        <span class="moto-grupo__foto"><img src="assets/img/roda-cg.jpg" alt="Roda traseira e suspensão de uma Honda CG 160" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">CG 160, Fazer 150, Factor e trail a tambor</strong>
-          <span class="moto-grupo__modelos">CG 160 · Fazer 150 · Factor 150 · Bros 150 (freio a tambor) · Crosser (freio a tambor)</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 180</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-bros-160" data-grupo="bros-160" data-modelos="Bros 160 ESDD|Crosser ABS|XRE 190|SHI 175i|NH 190i">
-        <span class="moto-grupo__foto"><img src="assets/img/motor.jpg" alt="Yamaha XTZ na bancada da oficina" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">Bros 160, Crosser ABS e XRE 190</strong>
-          <span class="moto-grupo__modelos">Bros 160 ESDD · Crosser ABS · XRE 190 · SHI 175i · NH 190i</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 180</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-250-street" data-grupo="250-street" data-modelos="Fazer 250|CBX 250 Twister|CB 300R">
-        <span class="moto-grupo__foto"><img src="assets/img/moto-vermelha-rua.jpg" alt="Moto vermelha estacionada na porta da loja" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">Fazer 250, Twister 250 e CB 300R</strong>
-          <span class="moto-grupo__modelos">Fazer 250 · CBX 250 Twister · CB 300R</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 220</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-fz-twister" data-grupo="fz-twister" data-modelos="FZ15|FZ25|CB 250F Twister|CB 300F Twister">
-        <span class="moto-grupo__foto"><img src="assets/img/capa-oficina.jpg" alt="Honda CB 300F Twister vermelha dentro da oficina" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">FZ15, FZ25 e Twister 250F / 300F</strong>
-          <span class="moto-grupo__modelos">FZ15 · FZ25 · CB 250F Twister · CB 300F Twister</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 255</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-trail-300" data-grupo="trail-300" data-modelos="XRE 300|Lander|Ténéré|Sahara|Falcon">
-        <span class="moto-grupo__foto"><img src="assets/img/lander-pronta-poster.jpg" alt="Yamaha Lander pronta na oficina da Tiradentes" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">XRE 300, Lander, Ténéré e Sahara</strong>
-          <span class="moto-grupo__modelos">XRE 300 · Lander · Ténéré · Sahara · Falcon</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 260</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-naked-300-500" data-grupo="naked-300-500" data-modelos="MT-03|Z300|Z400|Z500|Next 250|Next 300|CB 500F|Versys-X 300|BMW G 310">
-        <span class="moto-grupo__foto moto-grupo__foto--arte" aria-hidden="true"><span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span><b>MT-03</b></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">MT-03, Z300 a Z500, Next e G 310</strong>
-          <span class="moto-grupo__modelos">MT-03 · Z300 · Z400 · Z500 · Next 250 · Next 300 · CB 500F · Versys-X 300 · BMW G 310</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 290</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-esportivas" data-grupo="esportivas" data-modelos="Ninja 250R|Ninja 300|Ninja 400|Ninja 500|R3|R15|CB 250R">
-        <span class="moto-grupo__foto"><img src="assets/img/ninja.jpg" alt="Kawasaki Ninja verde na porta da oficina" loading="lazy" width="400" height="300"></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">Ninja, R3, R15 e CB 250R</strong>
-          <span class="moto-grupo__modelos">Ninja 250R · Ninja 300 · Ninja 400 · Ninja 500 · R3 · R15 · CB 250R</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 350</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-media-alta" data-grupo="media-alta" data-modelos="CB 500X|Hornet|MT-07|XJ6|FZ6|Z650|CB 650F|XT 660|Ténéré 660|XL 700">
-        <span class="moto-grupo__foto moto-grupo__foto--arte" aria-hidden="true"><span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span><b>CB 500X</b></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">CB 500X, Hornet, MT-07 e as 600–700</strong>
-          <span class="moto-grupo__modelos">CB 500X · Hornet · MT-07 · XJ6 · FZ6 · Z650 · CB 650F · XT 660 · Ténéré 660 · XL 700</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 270</b></span>
-        </span>
-      </a>
-      <a class="moto-grupo" href="#grupo-scooters" data-grupo="scooters" data-modelos="PCX 150|PCX 160|NMAX|Elite|Neo 125|AN Burgman|XMAX|Lead">
-        <span class="moto-grupo__foto moto-grupo__foto--arte" aria-hidden="true"><span class="rastro" aria-hidden="true"><span></span><span></span><span></span></span><b>PCX 150</b></span>
-        <span class="moto-grupo__txt">
-          <strong class="moto-grupo__titulo">Scooters</strong>
-          <span class="moto-grupo__modelos">PCX 150 · PCX 160 · NMAX · Elite · Neo 125 · AN Burgman · XMAX · Lead</span>
-          <span class="moto-grupo__preco">a partir de <b>R$ 280</b></span>
-        </span>
-      </a>
-    </div>
+    <ul class="moto-grupos" hidden>
+      <li class="moto-grupo" data-grupo="cg-carburada" data-modelos="CG 125|CG 150 (carburada)|YBR 125 (carburada)|YBR 150 (carburada)|NXR 150 Bros (carburada)"><span class="moto-grupo__titulo">CG, YBR e Bros carburadas</span></li>
+      <li class="moto-grupo" data-grupo="cg-160" data-modelos="CG 160|Fazer 150|Factor 150|Bros 150 (freio a tambor)|Crosser (freio a tambor)"><span class="moto-grupo__titulo">CG 160, Fazer 150, Factor e trail a tambor</span></li>
+      <li class="moto-grupo" data-grupo="bros-160" data-modelos="Bros 160 ESDD|Crosser ABS|XRE 190|SHI 175i|NH 190i"><span class="moto-grupo__titulo">Bros 160, Crosser ABS e XRE 190</span></li>
+      <li class="moto-grupo" data-grupo="250-street" data-modelos="Fazer 250|CBX 250 Twister|CB 300R"><span class="moto-grupo__titulo">Fazer 250, Twister 250 e CB 300R</span></li>
+      <li class="moto-grupo" data-grupo="fz-twister" data-modelos="FZ15|FZ25|CB 250F Twister|CB 300F Twister"><span class="moto-grupo__titulo">FZ15, FZ25 e Twister 250F / 300F</span></li>
+      <li class="moto-grupo" data-grupo="trail-300" data-modelos="XRE 300|Lander|Ténéré|Sahara|Falcon"><span class="moto-grupo__titulo">XRE 300, Lander, Ténéré e Sahara</span></li>
+      <li class="moto-grupo" data-grupo="naked-300-500" data-modelos="MT-03|Z300|Z400|Z500|Next 250|Next 300|CB 500F|Versys-X 300|BMW G 310"><span class="moto-grupo__titulo">MT-03, Z300 a Z500, Next e G 310</span></li>
+      <li class="moto-grupo" data-grupo="esportivas" data-modelos="Ninja 250R|Ninja 300|Ninja 400|Ninja 500|R3|R15|CB 250R"><span class="moto-grupo__titulo">Ninja, R3, R15 e CB 250R</span></li>
+      <li class="moto-grupo" data-grupo="media-alta" data-modelos="CB 500X|Hornet|MT-07|XJ6|FZ6|Z650|CB 650F|XT 660|Ténéré 660|XL 700"><span class="moto-grupo__titulo">CB 500X, Hornet, MT-07 e as 600–700</span></li>
+      <li class="moto-grupo" data-grupo="scooters" data-modelos="PCX 150|PCX 160|NMAX|Elite|Neo 125|AN Burgman|XMAX|Lead"><span class="moto-grupo__titulo">Scooters</span></li>
+    </ul>
 
     <p class="nota">Não achou a sua moto na lista?
       <a class="link-inline" data-wa data-wa-msg="Olá! Vim pelo site e quero agendar uma revisão. Minha moto é: " href="index.html#contato">Manda o modelo no WhatsApp</a>
@@ -783,7 +737,7 @@ gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: fal
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>CG, YBR e Bros carburadas</span></h3>
           <p class="rev-grupo__modelos">CG 125 · CG 150 (carburada) · YBR 125 (carburada) · YBR 150 (carburada) · NXR 150 Bros (carburada)</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 110,00">
@@ -872,7 +826,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>CG 160, Fazer 150, Factor e trail a tambor</span></h3>
           <p class="rev-grupo__modelos">CG 160 · Fazer 150 · Factor 150 · Bros 150 (freio a tambor) · Crosser (freio a tambor)</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 180,00">
@@ -962,7 +916,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Bros 160, Crosser ABS e XRE 190</span></h3>
           <p class="rev-grupo__modelos">Bros 160 ESDD · Crosser ABS · XRE 190 · SHI 175i · NH 190i</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 180,00">
@@ -1047,7 +1001,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Fazer 250, Twister 250 e CB 300R</span></h3>
           <p class="rev-grupo__modelos">Fazer 250 · CBX 250 Twister · CB 300R</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 220,00">
@@ -1134,7 +1088,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>FZ15, FZ25 e Twister 250F / 300F</span></h3>
           <p class="rev-grupo__modelos">FZ15 · FZ25 · CB 250F Twister · CB 300F Twister</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 255,00">
@@ -1220,7 +1174,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>XRE 300, Lander, Ténéré e Sahara</span></h3>
           <p class="rev-grupo__modelos">XRE 300 · Lander · Ténéré · Sahara · Falcon</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 260,00">
@@ -1307,7 +1261,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>MT-03, Z300 a Z500, Next e G 310</span></h3>
           <p class="rev-grupo__modelos">MT-03 · Z300 · Z400 · Z500 · Next 250 · Next 300 · CB 500F · Versys-X 300 · BMW G 310</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 290,00">
@@ -1393,7 +1347,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Ninja, R3, R15 e CB 250R</span></h3>
           <p class="rev-grupo__modelos">Ninja 250R · Ninja 300 · Ninja 400 · Ninja 500 · R3 · R15 · CB 250R</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 350,00">
@@ -1479,7 +1433,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>CB 500X, Hornet, MT-07 e as 600–700</span></h3>
           <p class="rev-grupo__modelos">CB 500X · Hornet · MT-07 · XJ6 · FZ6 · Z650 · CB 650F · XT 660 · Ténéré 660 · XL 700</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 270,00">
@@ -1565,7 +1519,7 @@ Qual o melhor dia para levar?" href="index.html#contato"><svg viewBox="0 0 24 24
           <h3 class="rev-grupo__titulo">Revisões para <span data-moto-escolhida>Scooters</span></h3>
           <p class="rev-grupo__modelos">PCX 150 · PCX 160 · NMAX · Elite · Neo 125 · AN Burgman · XMAX · Lead</p>
         </div>
-        <a class="rev-grupo__trocar" href="#escolha">Trocar a moto</a>
+        <a class="rev-grupo__trocar" href="#revisoes">Ver as outras motos</a>
       </div>
       <div class="rev-planos">
       <article class="rev-plano" data-nivel="preventiva" data-curto="Preventiva" data-resumo="O básico em dia: filtro, vela, óleo, freios, rodas e cabos." data-valor="R$ 280,00">

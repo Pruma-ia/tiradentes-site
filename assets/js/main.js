@@ -235,10 +235,10 @@
 
 
   /* ── 9. Catálogo de revisões (revisoes.html) ─────────────────────────────
-     Sem JS a página mostra a tabela inteira, grupo por grupo, e cada cartão
-     de moto é âncora para o seu. Com JS a tabela some e a escolha acontece
-     numa janela: nível, modelo e dia, sem rolar a página. A janela lê os
-     dados dos próprios cartões gerados pelo montar.py — preço só existe lá.  */
+     Sem JS a página mostra a tabela inteira, grupo por grupo. Com JS a
+     tabela some: o cliente digita o modelo e a escolha acontece numa janela
+     (nível, modelo e dia), sem rolar a página. Os modelos vêm da lista
+     escondida .moto-grupo e os preços dos painéis, os dois do montar.py.  */
   function catalogoRevisoes() {
     var cartoes = $$('.moto-grupo');
     var modal   = $('#rev-modal');
@@ -401,7 +401,7 @@
       if (!achados.length) {
         var p = document.createElement('p');
         p.className = 'moto-busca__vazio';
-        p.textContent = 'Não achamos “' + campo.value.trim() + '”. Toque no grupo mais parecido abaixo ou pergunte no WhatsApp.';
+        p.textContent = 'Não achamos “' + campo.value.trim() + '”. Confira o nome ou mande o modelo no WhatsApp, logo abaixo.';
         saida.appendChild(p);
         return;
       }
@@ -416,6 +416,7 @@
     }
 
     $('#revisoes').hidden = true;
+    $('#escolha').hidden = false;
     busca.hidden = false;
     campo.addEventListener('input', sugerir);
     campo.addEventListener('keydown', function (e) {
@@ -423,13 +424,6 @@
       e.preventDefault();
       var primeira = $('.moto-sugestao', saida);
       if (primeira) primeira.click();
-    });
-
-    cartoes.forEach(function (c) {
-      c.addEventListener('click', function (e) {
-        e.preventDefault();
-        abrir(c.getAttribute('data-grupo'), null);
-      });
     });
 
     // Link de campanha: revisoes.html#grupo-cg-160 ou revisoes.html?moto=CG%20160
@@ -474,7 +468,7 @@
       });
 
       // listas e grades: entram em cascata curta
-      var itens = $$('.servico, .motivo, .card, .frente, .faq__item, .checklist li, .pacote li, .info-item, .fatos__item, .rev-nivel, .moto-grupo', sec);
+      var itens = $$('.servico, .motivo, .card, .frente, .faq__item, .checklist li, .pacote li, .info-item, .fatos__item, .rev-nivel', sec);
       itens.forEach(function (el) { el.setAttribute('data-mov', 'sobe'); fila.push(el); });
 
       // a foto é fundo: chega por último e mais devagar
