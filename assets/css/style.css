@@ -595,6 +595,13 @@ body.is-locked { overflow: hidden; }
 }
 .moldura--esq::after { inset: 18px 18px -18px -18px; }
 
+/* — vídeo em pé (9:16) ao lado do texto, na página Revisões ———————————— */
+.video-jornada__quadro { justify-self: center; width: min(100%, 340px); }
+.video-jornada__quadro video {
+  width: 100%; aspect-ratio: 9 / 16; height: auto; object-fit: cover;
+  border-radius: var(--r-lg); background: var(--c-ink-900);
+}
+
 /* ═════════ HERO em duas colunas ═════════ */
 .hero--split { min-height: auto; padding-block: calc(var(--header-h) + var(--s-8)) var(--s-8); }
 .hero__split {
@@ -1118,39 +1125,6 @@ body:has(.hero--video) .header:not(.is-scrolled) {
 .moto-sugestao small { font: 400 .75rem var(--f-body); color: var(--c-ink-400); }
 .moto-sugestao:hover small { color: rgba(255,255,255,.85); }
 
-.moto-grupos { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
-.moto-grupo {
-  position: relative; display: flex; flex-direction: column;
-  background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-lg); overflow: hidden;
-  transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
-}
-.moto-grupo:hover { transform: translateY(-4px); box-shadow: var(--sh-xl); border-color: var(--c-ink-400); }
-.moto-grupo__foto { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-ink-800); }
-.moto-grupo__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
-.moto-grupo:hover .moto-grupo__foto img { transform: scale(1.05); }
-/* grupo sem foto real ainda: a marca no lugar, nunca a foto de outra moto */
-.moto-grupo__foto--arte {
-  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s-3);
-  padding: var(--s-4);
-  background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255,255,255,.035) 6px 7px), var(--c-ink-800);
-}
-.moto-grupo__foto--arte b {
-  font-family: var(--f-display); font-weight: 800; font-size: 1.75rem; line-height: 1; letter-spacing: -.02em;
-  color: var(--c-on-primary);
-}
-.moto-grupo__txt { display: flex; flex-direction: column; gap: 6px; padding: var(--s-4); flex: 1; }
-.moto-grupo__titulo { font-family: var(--f-display); font-size: 1rem; line-height: 1.25; }
-.moto-grupo__modelos { font-size: .8125rem; line-height: 1.45; color: var(--c-muted-fg); flex: 1; }
-.moto-grupo__preco { font-size: .8125rem; color: var(--c-muted-fg); }
-.moto-grupo__preco b { font-family: var(--f-display); font-size: 1rem; color: var(--c-accent-ink); }
-.moto-grupo.is-escolhido { border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent), var(--sh-lg); }
-.moto-grupo.is-escolhido::after {
-  content: "✓"; position: absolute; top: 10px; right: 10px;
-  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-  background: var(--c-accent); color: var(--c-on-accent); border-radius: var(--r-full);
-  font-weight: 700; box-shadow: var(--sh-md);
-}
-
 /* — passo 2: os três níveis de cada grupo ———————————————————————————————— */
 .rev-grupo + .rev-grupo { margin-top: var(--s-8); }
 .rev-grupo__topo {
@@ -1311,16 +1285,11 @@ body:has(.hero--video) .header:not(.is-scrolled) {
 @media (max-width: 380px) { .rev-campos__linha { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rev-modal[open] { animation: none; } }
 
-@media (max-width: 1100px) { .moto-grupos { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 980px) {
   .rev-chamada__grid { grid-template-columns: 1fr; gap: var(--s-6); }
-  .moto-grupos { grid-template-columns: repeat(3, 1fr); }
   .rev-planos { grid-template-columns: 1fr; max-width: 560px; }
 }
 @media (max-width: 640px) {
-  .moto-grupos { grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
-  .moto-grupo__txt { padding: var(--s-3); }
-  .moto-grupo__foto--arte b { font-size: 1.375rem; }
   .rev-nivel { padding: var(--s-4); gap: var(--s-3); }
   .rev-nivel__preco { font-size: 1.375rem; }
   .rev-chamada__cta { width: 100%; }
